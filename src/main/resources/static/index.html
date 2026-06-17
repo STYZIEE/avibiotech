@@ -1,0 +1,2299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AVIBIOTECH | Enterprise IoT</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root{--primary:#0f172a;--accent:#3b82f6;--bg:#f1f5f9;--card:#fff;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;--success:#10b981;--warning:#f59e0b;--danger:#ef4444;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden;}
+/* Sidebar */
+nav{width:240px;background:var(--primary);color:white;display:flex;flex-direction:column;padding:1.25rem;flex-shrink:0;overflow-y:auto;}
+.logo{margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid rgba(255,255,255,.1);}
+.logo h2{font-size:1.1rem;font-weight:800;} .logo span{color:var(--accent);font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;}
+.nav-section{font-size:.6rem;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:1px;padding:0 8px;margin:1rem 0 .4rem;}
+.nav-item{padding:10px 14px;border-radius:8px;color:#94a3b8;cursor:pointer;display:flex;align-items:center;gap:10px;margin-bottom:4px;transition:.15s;font-size:.85rem;font-weight:600;position:relative;}
+.nav-item.active,.nav-item:hover{background:rgba(255,255,255,.1);color:white;}
+.nav-badge{position:absolute;right:10px;background:var(--danger);color:white;border-radius:99px;font-size:.6rem;font-weight:800;padding:2px 6px;min-width:18px;text-align:center;}
+/* Main */
+main{flex:1;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:1rem;}
+.view-section{display:none;animation:fadeIn .25s ease;}
+.view-section.active{display:flex;flex-direction:column;gap:1rem;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+/* Header bar */
+.header-bar{background:white;padding:.85rem 1.25rem;border-radius:12px;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;}
+.page-title{font-size:1rem;font-weight:800;}
+select{padding:7px 11px;border:1px solid var(--border);border-radius:8px;font-weight:600;outline:none;font-family:inherit;background:white;font-size:.85rem;cursor:pointer;}
+/* Cards */
+.card{background:white;border-radius:14px;border:1px solid var(--border);padding:1.25rem;}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;}
+.card-title{font-size:.8rem;font-weight:700;text-transform:uppercase;color:var(--muted);letter-spacing:.5px;}
+/* KPI */
+.kpi-row{display:grid;gap:1rem;}
+.kpi-card{background:white;padding:1rem 1.25rem;border-radius:12px;border:1px solid var(--border);display:flex;flex-direction:column;gap:6px;cursor:default;}
+.kpi-card small{font-size:.6rem;color:var(--muted);text-transform:uppercase;font-weight:700;}
+.kpi-card .val{font-size:1.2rem;font-weight:800;}
+.sensor-condition{font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:4px;width:fit-content;}
+.cond-ok{background:#ecfdf5;color:var(--success);}
+.cond-warn{background:#fff7ed;color:var(--warning);}
+.cond-crit{background:#fee2e2;color:var(--danger);}
+/* Status bar */
+.status-bar{background:white;padding:1rem 1.25rem;border-radius:12px;border:1px solid var(--border);display:flex;align-items:center;gap:16px;}
+.status-dot{width:10px;height:10px;border-radius:50%;background:var(--success);box-shadow:0 0 8px var(--success);flex-shrink:0;}
+/* Charts grid */
+.charts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+.chart-card{background:white;padding:1.25rem;border-radius:14px;border:1px solid var(--border);}
+.chart-card h4{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:.75rem;}
+.chart-h{height:160px;}
+/* Buttons */
+.btn{border:none;padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:700;font-family:inherit;font-size:.82rem;display:inline-flex;align-items:center;gap:7px;transition:.15s;white-space:nowrap;}
+.btn-dark{background:var(--primary);color:white;} .btn-dark:hover{background:#1e293b;}
+.btn-blue{background:var(--accent);color:white;} .btn-blue:hover{background:#2563eb;}
+.btn-red{background:#e11d48;color:white;}
+.btn-green{background:var(--success);color:white;}
+.btn-ghost{background:#f1f5f9;color:var(--text);} .btn-ghost:hover{background:#e2e8f0;}
+/* Table */
+.table-wrap{background:white;border-radius:12px;border:1px solid var(--border);overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+th{background:#f8fafc;padding:11px 14px;text-align:left;font-size:.68rem;color:var(--muted);text-transform:uppercase;font-weight:700;white-space:nowrap;}
+td{padding:11px 14px;border-top:1px solid var(--border);font-size:.85rem;}
+tr:hover td{background:#fafafa;}
+/* Multi-select */
+.multi-select-wrap{position:relative;}
+.multi-select-btn{padding:7px 11px;border:1px solid var(--border);border-radius:8px;font-weight:600;font-family:inherit;font-size:.85rem;background:white;cursor:pointer;display:flex;align-items:center;gap:6px;min-width:160px;justify-content:space-between;}
+.multi-select-dropdown{display:none;position:absolute;top:calc(100% + 4px);left:0;background:white;border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.1);z-index:200;min-width:200px;padding:6px;}
+.multi-select-dropdown.open{display:block;}
+.ms-option{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;cursor:pointer;font-size:.85rem;font-weight:500;}
+.ms-option:hover{background:#f8fafc;}
+.ms-option input{accent-color:var(--accent);width:14px;height:14px;}
+.ms-count{background:var(--accent);color:white;border-radius:99px;font-size:.65rem;font-weight:800;padding:1px 6px;}
+/* Filter bar */
+.filter-bar{background:white;border:1px solid var(--border);border-radius:12px;padding:.85rem 1.25rem;display:flex;gap:.75rem;align-items:flex-end;flex-wrap:wrap;}
+.filter-group label{display:block;font-size:.65rem;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:5px;}
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);backdrop-filter:blur(4px);z-index:1000;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:white;border-radius:18px;padding:1.75rem;width:500px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 25px 60px rgba(0,0,0,.2);animation:modalIn .2s ease;}
+@keyframes modalIn{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.modal-header h3{font-size:1rem;font-weight:800;}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--muted);font-size:1.1rem;}
+.form-group{margin-bottom:.9rem;}
+.form-group label{display:block;font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:5px;}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:.88rem;outline:none;transition:border .15s;background:white;}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--accent);}
+.form-group textarea{resize:vertical;min-height:65px;}
+.form-hint{font-size:.67rem;color:var(--muted);margin-top:3px;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem;}
+/* Sensor chips */
+.sensor-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:5px;}
+.sensor-chip{display:flex;align-items:center;gap:7px;padding:9px 11px;border:1.5px solid var(--border);border-radius:9px;cursor:pointer;transition:.15s;user-select:none;font-size:.8rem;font-weight:600;}
+.sensor-chip:hover{border-color:var(--accent);background:#eff6ff;}
+.sensor-chip.selected{border-color:var(--accent);background:#eff6ff;}
+.sensor-chip input{width:14px;height:14px;accent-color:var(--accent);}
+/* Alert badge */
+.alert-row-crit td{background:#fff5f5;}
+.alert-row-warn td{background:#fffbeb;}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.65rem;font-weight:800;}
+.badge-crit{background:#fee2e2;color:var(--danger);}
+.badge-warn{background:#fff7ed;color:var(--warning);}
+.badge-ok{background:#ecfdf5;color:var(--success);}
+.badge-blue{background:#eff6ff;color:var(--accent);}
+.badge-purple{background:#f5f3ff;color:#7c3aed;}
+.badge-gray{background:#f1f5f9;color:var(--muted);}
+/* Camera tab */
+.cam-tab{padding:7px 13px;border-radius:8px;border:1.5px solid var(--border);background:white;font-weight:600;font-family:inherit;font-size:.78rem;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.15s;}
+.cam-tab.active{border-color:var(--accent);background:#eff6ff;color:var(--accent);}
+/* Stat box */
+.stat-box{background:white;border-radius:12px;border:1px solid var(--border);padding:1.1rem;display:flex;flex-direction:column;gap:4px;}
+.stat-box .s-label{font-size:.6rem;font-weight:700;text-transform:uppercase;color:var(--muted);}
+.stat-box .s-val{font-size:1.3rem;font-weight:800;}
+.stat-box .s-sub{font-size:.7rem;color:var(--muted);}
+/* Toast */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--primary);color:white;padding:11px 18px;border-radius:10px;font-size:.82rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translateY(80px);opacity:0;transition:.3s;z-index:9999;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-left:4px solid var(--success);}
+.toast.error{border-left:4px solid var(--danger);}
+.empty-state{text-align:center;padding:3rem;color:var(--muted);}
+.empty-state i{font-size:2.2rem;margin-bottom:.75rem;display:block;opacity:.35;}
+.pulse{animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+/* ── Login overlay ── */
+#loginOverlay{position:fixed;inset:0;background:#0f172a;z-index:9999;display:flex;align-items:center;justify-content:center;}
+.login-card{background:white;border-radius:18px;padding:40px;width:380px;max-width:94vw;box-shadow:0 30px 80px rgba(0,0,0,.5);}
+.login-logo{font-size:20px;font-weight:800;color:#0f172a;margin-bottom:4px;}
+.login-logo span{color:#3b82f6;}
+.login-sub{font-size:12px;color:#64748b;margin-bottom:28px;}
+.login-error{display:none;background:#fee2e2;color:#dc2626;border-radius:8px;padding:10px 14px;font-size:12px;font-weight:600;margin-bottom:16px;align-items:center;gap:8px;}
+.login-error.show{display:flex;}
+.login-label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#64748b;margin-bottom:5px;}
+.login-input{width:100%;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-family:inherit;font-size:13px;outline:none;transition:border .15s;margin-bottom:14px;}
+.login-input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.12);}
+.login-btn{width:100%;padding:12px;background:#3b82f6;color:white;border:none;border-radius:8px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;margin-top:4px;}
+.login-btn:hover{background:#2563eb;}
+.login-btn:disabled{opacity:.6;cursor:default;}
+.login-hint{font-size:11px;color:#94a3b8;text-align:center;margin-top:14px;}
+/* ── Server error banner ── */
+#serverBanner{display:none;background:#fee2e2;color:#991b1b;padding:10px 20px;font-size:12px;font-weight:600;text-align:center;border-bottom:1px solid #fca5a5;}
+#serverBanner.show{display:block;}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN OVERLAY ════════════════════════════════════════════════ -->
+<div id="loginOverlay">
+  <div class="login-card">
+    <div class="login-logo">AVI<span>BIOTECH</span></div>
+    <div class="login-sub" data-i18n="loginSub">Smart Poultry Monitoring — Sign in to continue</div>
+    <div class="login-error" id="loginError"><i class="fas fa-exclamation-circle"></i> <span id="loginErrorMsg" data-i18n="loginInvalid">Invalid username or password.</span></div>
+    <label class="login-label" for="loginUser" data-i18n="loginUsername">Username</label>
+    <input class="login-input" id="loginUser" type="text" autocomplete="username" placeholder="ahmed" />
+    <label class="login-label" for="loginPass" data-i18n="loginPassword">Password</label>
+    <input class="login-input" id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••" />
+    <button class="login-btn" id="loginBtn" onclick="doLogin()"><span data-i18n="loginSignIn">Sign in →</span></button>
+    <div class="login-hint" data-i18n="loginHint">Access restricted to authorised farm staff only.</div>
+  </div>
+</div>
+
+<!-- ══ SERVER ERROR BANNER ══════════════════════════════════════════ -->
+<div id="serverBanner">⚠ Cannot reach the server — check that the backend is running on port 8080.</div>
+
+<!-- ══ SIDEBAR ═══════════════════════════════════════════════════════ -->
+<nav id="mainNav" style="display:none">
+  <div class="logo"><h2>AVIBIOTECH</h2><span data-i18n="smartMonitoring">Smart Monitoring</span></div>
+  <div class="nav-section" data-i18n="navMonitoring">Monitoring</div>
+  <div class="nav-item active" onclick="navigate('dashboard',this)"><i class="fas fa-chart-line fa-fw"></i> <span data-i18n="navDashboard">Dashboard</span></div>
+  <div class="nav-item" onclick="navigate('alerts',this)" id="navAlerts"><i class="fas fa-bell fa-fw"></i> <span data-i18n="navAlerts">Alerts</span></div>
+  <div class="nav-item" onclick="navigate('stats',this)"><i class="fas fa-chart-bar fa-fw"></i> <span data-i18n="navStats">Statistics</span></div>
+  <div class="nav-section" data-i18n="navFarmManagement">Farm Management</div>
+  <div class="nav-item" onclick="navigate('flock',this)"><i class="fas fa-feather fa-fw"></i> <span data-i18n="navEvents">Events</span></div>
+  <div class="nav-section" data-i18n="navData">Data</div>
+  <div class="nav-item" onclick="navigate('history',this)"><i class="fas fa-history fa-fw"></i> <span data-i18n="navHistory">History</span></div>
+  <div class="nav-item" onclick="navigate('surveillance',this)"><i class="fas fa-video fa-fw"></i> <span data-i18n="navSurveillance">Surveillance Video</span></div>
+  <div class="nav-section" id="navAdminSection" data-i18n="navAdministration">Administration</div>
+  <div class="nav-item" id="navUsers" onclick="navigate('users',this)"><i class="fas fa-users fa-fw"></i> <span data-i18n="navUsers">Users</span></div>
+  <div style="margin-top:auto;padding-top:1rem;border-top:1px solid rgba(255,255,255,.1);">
+    <div class="nav-item" onclick="logout()" title="Sign out"><i class="fas fa-sign-out-alt fa-fw"></i> <span data-i18n="logout">Logout</span></div>
+    <div style="display:flex;gap:4px;padding:8px 12px;">
+      <button class="lang-btn" id="langBtnFr" onclick="setLanguage('fr')" style="flex:1;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:transparent;color:rgba(255,255,255,.6);font-size:.72rem;font-weight:700;cursor:pointer;">FR</button>
+      <button class="lang-btn" id="langBtnEn" onclick="setLanguage('en')" style="flex:1;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:transparent;color:rgba(255,255,255,.6);font-size:.72rem;font-weight:700;cursor:pointer;">EN</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ MAIN ══════════════════════════════════════════════════════════ -->
+<main id="mainContent" style="display:none">
+
+<!-- ── DASHBOARD ──────────────────────────────────────────────────── -->
+<section id="dashboard" class="view-section active">
+  <div class="header-bar">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <select id="buildingSelect" onchange="onBuildingChange()"><option value="">All buildings</option></select>
+      <select id="objSelect" onchange="onSelectChange()"><option value="">— Select a node —</option></select>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <button class="btn btn-ghost" onclick="openEditSelectedBuilding()" id="btnEditBuilding" style="display:none;"><i class="fas fa-edit"></i></button>
+      <button class="btn btn-ghost" onclick="openModal('addBuildingModal')"><i class="fas fa-building"></i> Building</button>
+      <button class="btn btn-blue" onclick="openModal('addNodeModal')"><i class="fas fa-plus"></i> Node</button>
+      <button class="btn btn-ghost" onclick="openThresholdModal()" title="Alert thresholds"><i class="fas fa-sliders-h"></i></button>
+    </div>
+  </div>
+  <div id="espView">
+    <div id="dashEmptyState" style="display:none;background:white;border-radius:14px;border:1px solid var(--border);padding:3rem;text-align:center;color:var(--muted);">
+      <i class="fas fa-satellite-dish" style="font-size:2.5rem;margin-bottom:1rem;display:block;opacity:.3;"></i>
+      <h3 style="font-size:1rem;margin-bottom:.5rem;color:var(--text);">No node selected</h3>
+      <p style="font-size:.82rem;margin-bottom:1.5rem;">Select a node from the dropdown above, or add a new one to start monitoring.</p>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button class="btn btn-ghost" onclick="openModal('addBuildingModal')"><i class="fas fa-building"></i> Add Building</button>
+        <button class="btn btn-blue" onclick="openModal('addNodeModal')"><i class="fas fa-plus"></i> Add Node</button>
+      </div>
+    </div>
+    <div id="kpiRow" class="kpi-row"></div>
+    <div class="status-bar">
+      <div class="status-dot" id="globalStatusDot"></div>
+      <div>
+        <div style="font-size:.85rem;font-weight:700;">Global condition: <span id="globalStatusText" style="color:var(--success);">—</span></div>
+        <div style="font-size:.72rem;color:var(--muted);" id="nodeContextLabel">Select a node.</div>
+      </div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+        <span style="font-size:.72rem;color:var(--muted);" id="lastUpdateTime"></span>
+        <button class="btn btn-ghost" style="padding:4px 10px;font-size:.72rem;" id="btnEditNode" onclick="openEditNodeModal(selectedNodeId)" style="display:none;"><i class="fas fa-edit"></i> Edit</button>
+      </div>
+    </div>
+    <div id="chartsGrid" class="charts-grid"></div>
+  </div>
+  <div id="rpiDiagnostic" style="display:none;">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Raspberry Pi Central</span></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;">
+        <div class="stat-box"><span class="s-label">CPU Temp</span><span class="s-val" style="color:var(--success);">41.2°C</span></div>
+        <div class="stat-box"><span class="s-label">RAM</span><span class="s-val">1.1/8 GB</span></div>
+        <div class="stat-box"><span class="s-label">Uptime</span><span class="s-val">14d 6h</span></div>
+        <div class="stat-box"><span class="s-label">Network</span><span class="s-val" style="color:var(--success);font-size:.9rem;">ONLINE</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ALERTS ─────────────────────────────────────────────────────── -->
+<section id="alerts" class="view-section">
+  <div class="header-bar">
+    <span class="page-title"><i class="fas fa-bell" style="color:var(--danger);margin-right:6px;"></i><span data-i18n="titleAlerts">Alerts</span></span>
+    <div style="display:flex;gap:8px;">
+      <label style="display:flex;align-items:center;gap:6px;font-size:.82rem;font-weight:600;cursor:pointer;">
+        <input type="checkbox" id="chkUnresolvedOnly" onchange="loadAlerts()" style="accent-color:var(--accent);"> Unresolved only
+      </label>
+      <button class="btn btn-ghost" onclick="loadAlerts()"><i class="fas fa-sync"></i> Refresh</button>
+    </div>
+  </div>
+  <!-- KPI row -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;">
+    <div class="stat-box"><span class="s-label">Total Alerts</span><span class="s-val" id="kpiAlertTotal">—</span></div>
+    <div class="stat-box"><span class="s-label">Critical</span><span class="s-val" style="color:var(--danger);" id="kpiAlertCrit">—</span></div>
+    <div class="stat-box"><span class="s-label">Warning</span><span class="s-val" style="color:var(--warning);" id="kpiAlertWarn">—</span></div>
+    <div class="stat-box"><span class="s-label">Unresolved</span><span class="s-val" style="color:var(--accent);" id="kpiAlertUnres">—</span></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Timestamp</th><th>Node</th><th>Sensor</th><th>Value</th><th>Level</th><th>Message</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="alertsBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── STATISTICS ─────────────────────────────────────────────────── -->
+<section id="stats" class="view-section">
+  <div class="header-bar">
+    <span class="page-title"><i class="fas fa-chart-bar" style="color:var(--accent);margin-right:6px;"></i><span data-i18n="titleStats">Daily Statistics</span></span>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <!-- Building filter -->
+      <select id="statsBuildingSel" onchange="onStatsBuildingChange()">
+        <option value="">All buildings</option>
+      </select>
+      <!-- Multi-select nodes -->
+      <div class="multi-select-wrap">
+        <button class="multi-select-btn" onclick="toggleMS('statsNodeMS')">
+          <span id="statsNodeMSLabel">All nodes</span>
+          <i class="fas fa-chevron-down" style="font-size:.65rem;color:var(--muted);"></i>
+        </button>
+        <div class="multi-select-dropdown" id="statsNodeMS">
+          <label class="ms-option"><input type="checkbox" id="statsNodeAll" checked onchange="toggleAllStatsNodes(this)"> All nodes</label>
+          <div id="statsNodeMSOptions"></div>
+        </div>
+      </div>
+      <!-- Multi-select sensors -->
+      <div class="multi-select-wrap">
+        <button class="multi-select-btn" onclick="toggleMS('statsSensorMS')">
+          <span id="statsSensorMSLabel">All sensors</span>
+          <i class="fas fa-chevron-down" style="font-size:.65rem;color:var(--muted);"></i>
+        </button>
+        <div class="multi-select-dropdown" id="statsSensorMS">
+          <label class="ms-option"><input type="checkbox" id="statsSensorAll" checked onchange="toggleAllStatsSensors(this)"> All sensors</label>
+          <div id="statsSensorMSOptions"></div>
+        </div>
+      </div>
+      <!-- Period -->
+      <select id="statsDaysSel" onchange="loadStats()">
+        <option value="7">Last 7 days</option>
+        <option value="14">Last 14 days</option>
+        <option value="30" selected>Last 30 days</option>
+      </select>
+      <button class="btn btn-blue" onclick="loadStats()"><i class="fas fa-search"></i> Apply</button>
+      <button class="btn btn-ghost" id="btnComputeStats" onclick="triggerStatsCompute()" title="Compute stats from today's telemetry now"><i class="fas fa-sync"></i> Compute Now</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">Trend (daily average)</span></div>
+    <div style="height:280px;"><canvas id="statsChart"></canvas></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Building</th><th>Node</th><th>Sensor</th><th>Average</th><th>Min</th><th>Max</th><th>Readings</th></tr></thead>
+      <tbody id="statsBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── FLOCK EVENTS ───────────────────────────────────────────────── -->
+<section id="flock" class="view-section">
+  <div class="header-bar">
+    <span class="page-title"><i class="fas fa-feather" style="color:var(--success);margin-right:6px;"></i><span data-i18n="titleEvents">Poultry Events</span></span>
+    <button class="btn btn-blue" onclick="openAddFlockModal()"><i class="fas fa-plus"></i> Add Event</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;">
+    <div class="stat-box"><span class="s-label">Total Events</span><span class="s-val" id="flockTotal">—</span></div>
+    <div class="stat-box"><span class="s-label">Mortalities</span><span class="s-val" style="color:var(--danger);" id="flockMort">—</span></div>
+    <div class="stat-box"><span class="s-label">Arrivals</span><span class="s-val" style="color:var(--success);" id="flockArrival">—</span></div>
+    <div class="stat-box"><span class="s-label">Departures</span><span class="s-val" style="color:var(--warning);" id="flockDep">—</span></div>
+    <div class="stat-box"><span class="s-label">Vaccinations</span><span class="s-val" style="color:var(--accent);" id="flockVacc">—</span></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Timestamp</th><th>Type</th><th>Building / Node</th><th>Quantity</th><th>Recorded by</th><th>Notes</th><th>Actions</th></tr></thead>
+      <tbody id="flockBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── HISTORY ─────────────────────────────────────────────────────── -->
+<section id="history" class="view-section">
+  <div class="header-bar">
+    <span class="page-title"><i class="fas fa-history" style="color:var(--accent);margin-right:6px;"></i><span data-i18n="titleHistory">History sensors</span></span>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost" onclick="loadFirebaseTableLogs()"><i class="fas fa-sync"></i> Refresh</button>
+      <button class="btn btn-red" onclick="generatePDF()"><i class="fas fa-file-pdf"></i> Export PDF</button>
+    </div>
+  </div>
+  <!-- Filter bar -->
+  <div class="filter-bar">
+    <div class="filter-group">
+      <label>Mode</label>
+      <div style="display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+        <button id="btnModeDay" onclick="setDateMode('day')" style="padding:7px 14px;border:none;cursor:pointer;font-weight:700;font-family:inherit;font-size:.8rem;background:var(--primary);color:white;">Day</button>
+        <button id="btnModePeriod" onclick="setDateMode('period')" style="padding:7px 14px;border:none;cursor:pointer;font-weight:700;font-family:inherit;font-size:.8rem;background:white;color:var(--muted);">Period</button>
+      </div>
+    </div>
+    <div class="filter-group" id="dayPickerWrap">
+      <label>Date</label>
+      <input type="date" id="filterDay" style="padding:7px 11px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:.85rem;outline:none;">
+    </div>
+    <div class="filter-group" id="periodPickerWrap" style="display:none;">
+      <label>Du</label>
+      <input type="date" id="filterFrom" style="padding:7px 11px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:.85rem;outline:none;">
+    </div>
+    <div class="filter-group" id="periodPickerWrapTo" style="display:none;">
+      <label>Au</label>
+      <input type="date" id="filterTo" style="padding:7px 11px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:.85rem;outline:none;">
+    </div>
+    <!-- Multi-select nodes -->
+    <div class="filter-group">
+      <label>Nodes</label>
+      <div class="multi-select-wrap" id="nodeMultiWrap">
+        <button class="multi-select-btn" onclick="toggleMS('nodeMS')">
+          <span id="nodeMSLabel">All</span>
+          <i class="fas fa-chevron-down" style="font-size:.65rem;color:var(--muted);"></i>
+        </button>
+        <div class="multi-select-dropdown" id="nodeMS">
+          <label class="ms-option"><input type="checkbox" id="nodeAll" checked onchange="toggleAllNodes(this)"> All nodes</label>
+          <div id="nodeMSOptions"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Multi-select sensors -->
+    <div class="filter-group">
+      <label>Sensors</label>
+      <div class="multi-select-wrap" id="sensorMultiWrap">
+        <button class="multi-select-btn" onclick="toggleMS('sensorMS')">
+          <span id="sensorMSLabel">All</span>
+          <i class="fas fa-chevron-down" style="font-size:.65rem;color:var(--muted);"></i>
+        </button>
+        <div class="multi-select-dropdown" id="sensorMS">
+          <label class="ms-option"><input type="checkbox" id="sensorAll" checked onchange="toggleAllSensors(this)"> All sensors</label>
+          <div id="sensorMSOptions"></div>
+        </div>
+      </div>
+    </div>
+    <div class="filter-group" style="align-self:flex-end;">
+      <button class="btn btn-blue" onclick="applyHistoryFilter()"><i class="fas fa-search"></i> Filter</button>
+    </div>
+    <div style="align-self:flex-end;font-size:.78rem;color:var(--muted);margin-left:auto;" id="historyCount"></div>
+  </div>
+  <div class="table-wrap">
+    <table id="historyTable">
+      <thead><tr><th>Timestamp</th><th>Node</th><th>Sensor</th><th>Value</th><th>Status</th></tr></thead>
+      <tbody id="hBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── MONITORING ───────────────────────────────────────────────── -->
+<section id="surveillance" class="view-section">
+  <div class="header-bar">
+    <span class="page-title"><i class="fas fa-video" style="color:var(--accent);margin-right:6px;"></i><span data-i18n="titleSurveillance">Surveillance Video</span></span>
+    <button class="btn btn-blue" onclick="openAddCameraModal()"><i class="fas fa-plus"></i> Add Camera</button>
+  </div>
+  <div style="background:white;border:1px solid var(--border);border-radius:12px;padding:.85rem 1.25rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap;" id="cameraTabBar">
+    <span style="font-size:.8rem;color:var(--muted);">No cameras.</span>
+  </div>
+  <div style="display:grid;grid-template-columns:2.2fr 1fr;gap:1rem;height:calc(100vh - 310px);">
+    <div style="background:#0f172a;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;">
+      <img id="liveVideoFeed" style="width:100%;height:100%;object-fit:contain;display:none;" alt=""/>
+      <div id="videoPlaceholder" style="text-align:center;color:#64748b;flex-direction:column;display:flex;align-items:center;">
+        <i class="fas fa-video-slash" style="font-size:2.5rem;margin-bottom:.75rem;"></i>
+        <p style="font-weight:700;font-size:.85rem;" id="placeholderTitle">CAMERA FEED</p>
+        <p style="font-size:.72rem;margin-top:.4rem;" id="placeholderSub">Add or select a camera.</p>
+        <button class="btn btn-blue" style="margin-top:1rem;display:none;" id="btnConnectCam" onclick="connectSelectedCamera()"><i class="fas fa-play"></i> Start</button>
+      </div>
+      <div id="camInfoOverlay" style="display:none;position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);padding:5px 11px;border-radius:7px;color:white;display:flex;align-items:center;gap:8px;">
+        <span style="font-size:.7rem;font-weight:700;" id="camOverlayName">—</span>
+        <span style="font-size:.65rem;color:#94a3b8;" id="camOverlayStatus">OFFLINE</span>
+        <button id="btnStopCam" onclick="stopCameraAndShowPlaceholder()" style="display:none;background:rgba(239,68,68,.85);border:none;color:#fff;border-radius:5px;padding:2px 8px;font-size:.62rem;cursor:pointer;"><i class="fas fa-stop"></i> Stop</button>
+      </div>
+    </div>
+    <div style="background:white;border-radius:14px;border:1px solid var(--border);padding:1.1rem;display:flex;flex-direction:column;overflow:hidden;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem;">
+        <h4 style="font-size:.72rem;font-weight:700;text-transform:uppercase;color:var(--muted);margin:0;"><i class="fas fa-history" style="color:var(--accent);"></i> Snapshots (1 min)</h4>
+        <select id="gallerySelCam" onchange="refreshSnapshotGallery()" style="font-size:.7rem;padding:4px 6px;"><option value="">All cameras</option></select>
+      </div>
+      <div id="snapshotGallery" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr;gap:10px;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── USERS ──────────────────────────────────────────────────────── -->
+<section id="users" class="view-section">
+  <div class="header-bar">
+    <span class="page-title"><i class="fas fa-users" style="color:var(--accent);margin-right:6px;"></i><span data-i18n="titleUsers">User Management</span></span>
+    <button class="btn btn-blue" onclick="openModal('addUserModal')" id="btnAddUser"><i class="fas fa-user-plus"></i> Create Account</button>
+  </div>
+  <!-- Admin-only notice for non-admins -->
+  <div id="usersAdminNotice" style="display:none;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:1.5rem;text-align:center;color:#92400e;">
+    <i class="fas fa-lock" style="font-size:1.5rem;margin-bottom:.5rem;display:block;"></i>
+    <strong>Admin access required</strong><br>
+    <span style="font-size:.85rem;">Only admin accounts can manage users.</span>
+  </div>
+  <!-- Users table -->
+  <div class="table-wrap" id="usersTableWrap">
+    <table id="usersTable">
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Created At</th>
+          <th>Created By</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="usersTableBody">
+        <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem;">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main><!-- end main -->
+
+<!-- ══ MODALS ═════════════════════════════════════════════════════════ -->
+
+<!-- Add User -->
+<div class="modal-overlay" id="addUserModal">
+  <div class="modal" style="width:440px;">
+    <div class="modal-header">
+      <h3><i class="fas fa-user-plus" style="color:var(--accent);margin-right:8px;"></i>Create Account</h3>
+      <button class="modal-close" onclick="closeModal('addUserModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="nu-username" placeholder="e.g. farmworker1" autocomplete="off"/>
+      <div class="form-hint">Lowercase letters and numbers only. This cannot be changed later.</div>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="nu-password" placeholder="Minimum 6 characters" autocomplete="new-password"/>
+    </div>
+    <div class="form-group">
+      <label>Confirm Password</label>
+      <input type="password" id="nu-confirm" placeholder="Repeat password" autocomplete="new-password"/>
+    </div>
+    <div class="form-group">
+      <label>Role</label>
+      <select id="nu-role">
+        <option value="USER">User — can view dashboard and data</option>
+        <option value="ADMIN">Admin — can also manage users and settings</option>
+      </select>
+    </div>
+    <div id="addUserError" style="display:none;background:#fee2e2;color:var(--danger);border-radius:8px;padding:9px 12px;font-size:.82rem;font-weight:600;margin-bottom:8px;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('addUserModal')">Cancel</button>
+      <button class="btn btn-blue" onclick="submitCreateUser()"><i class="fas fa-user-plus"></i> Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Building -->
+<div class="modal-overlay" id="addBuildingModal">
+  <div class="modal">
+    <div class="modal-header"><h3><i class="fas fa-building" style="color:var(--accent);margin-right:8px;"></i>Add a Building</h3><button class="modal-close" onclick="closeModal('addBuildingModal')"><i class="fas fa-times"></i></button></div>
+    <div class="form-group"><label>Name *</label><input type="text" id="b-name" placeholder="Building Poulailler A"></div>
+    <div class="form-group"><label>Location</label><input type="text" id="b-location" placeholder="Sidi Thabet, Ariana"></div>
+    <div class="form-group"><label>Description</label><textarea id="b-description" placeholder="Main farming zone..."></textarea></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('addBuildingModal')">Cancel</button><button class="btn btn-blue" id="btnSaveBuilding" onclick="submitAddBuilding()"><i class="fas fa-save"></i> Save</button></div>
+  </div>
+</div>
+
+<!-- Add Node -->
+<div class="modal-overlay" id="addNodeModal">
+  <div class="modal">
+    <div class="modal-header"><h3><i class="fas fa-microchip" style="color:var(--accent);margin-right:8px;"></i>Add un Node ESP32</h3><button class="modal-close" onclick="closeModal('addNodeModal')"><i class="fas fa-times"></i></button></div>
+    <div class="form-group"><label>Building</label><select id="f-buildingId"><option value="">— None —</option></select></div>
+    <div class="form-group"><label>ID du Node *</label><input type="text" id="f-nodeId" placeholder="ESP32-02" oninput="autoFillTopic()"><p class="form-hint">e.g. ESP32-02, ESP32-Bat-B</p></div>
+    <div class="form-group"><label>Display Name *</label><input type="text" id="f-name" placeholder="Node Poulailler B"></div>
+    <div class="form-group"><label>MQTT Topic</label><input type="text" id="f-mqttTopic" placeholder="node2"><p class="form-hint">ESP32 publishes to <code>avibiotech/<strong id="topicPreview">node2</strong>/…</code></p></div>
+    <div class="form-group"><label>Description</label><textarea id="f-description" placeholder="East zone, DHT22 + MQ2 sensors..."></textarea></div>
+    <div class="form-group"><label>Measured Parameters *</label><div class="sensor-grid" id="sensorPicker"></div><p class="form-hint">Only selected sensors appear on the dashboard.</p></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('addNodeModal')">Cancel</button><button class="btn btn-blue" id="btnSaveNode" onclick="submitAddNode()"><i class="fas fa-plus"></i> Save</button></div>
+  </div>
+</div>
+
+<!-- Add Flock Event -->
+<div class="modal-overlay" id="addFlockModal">
+  <div class="modal">
+    <div class="modal-header"><h3 id="flockModalTitle"><i class="fas fa-feather" style="color:var(--success);margin-right:8px;"></i>Add an Event</h3><button class="modal-close" onclick="closeModal('addFlockModal')"><i class="fas fa-times"></i></button></div>
+    <input type="hidden" id="ev-eventId" value="">
+    <div class="form-group"><label>Event Type *</label>
+      <select id="ev-type">
+        <option value="MORTALITY">💀 Mortality</option>
+        <option value="ARRIVAL">✅ Poultry Arrival</option>
+        <option value="DEPARTURE">📦 Departure / Sale</option>
+        <option value="VACCINATION">💉 Vaccination</option>
+        <option value="NOTE">📝 General Note</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Building</label><select id="ev-buildingId"><option value="">— None —</option></select></div>
+    <div class="form-group"><label>Node concerné</label><select id="ev-nodeId"><option value="">— None —</option></select></div>
+    <div class="form-group"><label>Quantity / Count de heads</label><input type="number" id="ev-count" placeholder="0" min="0" value="0"></div>
+    <div class="form-group"><label>Recorded by</label><input type="text" id="ev-by" placeholder="Nom du responsable"></div>
+    <div class="form-group"><label>Notes</label><textarea id="ev-notes" placeholder="Details, observations, correlations..."></textarea></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('addFlockModal')">Cancel</button><button class="btn btn-green" id="btnSaveEvent" onclick="submitAddFlockEvent()"><i class="fas fa-save"></i> Save</button></div>
+  </div>
+</div>
+
+<!-- Add Camera -->
+<div class="modal-overlay" id="addCameraModal">
+  <div class="modal">
+    <div class="modal-header"><h3 id="cameraModalTitle"><i class="fas fa-camera" style="color:var(--accent);margin-right:8px;"></i>Add a Camera</h3><button class="modal-close" onclick="closeModal('addCameraModal')"><i class="fas fa-times"></i></button></div>
+    <input type="hidden" id="cam-id" value="">
+    <div class="form-group"><label>Name *</label><input type="text" id="cam-name" placeholder="Camera Entry Building A"></div>
+    <div class="form-group"><label>Type</label>
+      <select id="cam-type" onchange="onCamTypeChange()">
+        <option value="droidcam">DroidCam (Android)</option>
+        <option value="ipcam">IP Camera</option>
+        <option value="snapshot">Direct Snapshot URL</option>
+      </select>
+    </div>
+    <div class="form-group" id="camIpGroup"><label>IP Address *</label><input type="text" id="cam-ip" placeholder="192.168.1.X" oninput="buildCamUrl()"><p class="form-hint" id="camIpHint">DroidCam: open the app, note the displayed IP.</p></div>
+    <div class="form-group" id="camPortGroup"><label>Port</label><input type="text" id="cam-port" value="4747" oninput="buildCamUrl()"></div>
+    <div class="form-group"><label>Snapshot URL (auto-filled)</label><input type="text" id="cam-url" placeholder="http://192.168.1.X:4747/video"></div>
+    <div class="form-group"><label>Building</label><select id="cam-buildingId"><option value="">— None —</option></select></div>
+    <div class="form-group"><label>Notes</label><textarea id="cam-notes" placeholder="Location, orientation..."></textarea></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('addCameraModal')">Cancel</button><button class="btn btn-blue" id="btnSaveCamera" onclick="submitAddCamera()"><i class="fas fa-save"></i> Save</button></div>
+  </div>
+</div>
+
+
+<!-- ══ EDIT BUILDING MODAL ════════════════════════════════════════════ -->
+<div class="modal-overlay" id="editBuildingModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="fas fa-building" style="color:var(--accent);margin-right:8px;"></i>Edit Building</h3>
+      <button class="modal-close" onclick="closeModal('editBuildingModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <input type="hidden" id="eb-buildingId">
+    <div class="form-group"><label>Name *</label><input type="text" id="eb-name"></div>
+    <div class="form-group"><label>Location</label><input type="text" id="eb-location"></div>
+    <div class="form-group"><label>Description</label><textarea id="eb-description"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" style="color:var(--danger);margin-right:auto;" onclick="deleteBuildingConfirm()"><i class="fas fa-trash"></i> Delete</button>
+      <button class="btn btn-ghost" onclick="closeModal('editBuildingModal')">Cancel</button>
+      <button class="btn btn-blue" id="btnUpdateBuilding" onclick="submitUpdateBuilding()"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ EDIT NODE MODAL ════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="editNodeModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="fas fa-microchip" style="color:var(--accent);margin-right:8px;"></i>Edit Node</h3>
+      <button class="modal-close" onclick="closeModal('editNodeModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <input type="hidden" id="en-nodeId">
+    <div class="form-group"><label>Building</label><select id="en-buildingId"><option value="">— None —</option></select></div>
+    <div class="form-group"><label>Display Name *</label><input type="text" id="en-name"></div>
+    <div class="form-group"><label>MQTT Topic</label><input type="text" id="en-mqttTopic"></div>
+    <div class="form-group"><label>Description</label><textarea id="en-description"></textarea></div>
+    <div class="form-group">
+      <label>Measured Parameters</label>
+      <div class="sensor-grid" id="editSensorPicker"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" style="color:var(--danger);margin-right:auto;" onclick="deleteNodeConfirm()"><i class="fas fa-trash"></i> Delete</button>
+      <button class="btn btn-ghost" onclick="closeModal('editNodeModal')">Cancel</button>
+      <button class="btn btn-blue" id="btnUpdateNode" onclick="submitUpdateNode()"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ THRESHOLD CONFIG MODAL ════════════════════════════════════════ -->
+<div class="modal-overlay" id="thresholdModal">
+  <div class="modal" style="width:580px;">
+    <div class="modal-header">
+      <h3><i class="fas fa-sliders-h" style="color:var(--warning);margin-right:8px;"></i>Alert Thresholds</h3>
+      <button class="modal-close" onclick="closeModal('thresholdModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <p style="font-size:.78rem;color:var(--muted);margin-bottom:1rem;">
+      Changes apply immediately in memory. Restart the server to reset to defaults.
+    </p>
+    <div id="thresholdForm"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('thresholdModal')">Close</button>
+      <button class="btn btn-blue" onclick="saveAllThresholds()"><i class="fas fa-save"></i> Save All</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- ══ SCRIPT ═════════════════════════════════════════════════════════ -->
+<script>
+const BACKEND_URL = "/api/v1";
+
+// ════════════════════════════════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════════════════════════════════
+const TOKEN_KEY = 'avi_token';
+
+/** Authenticated fetch — injects Bearer token on every API call. */
+function apiFetch(url, options = {}) {
+  const token = sessionStorage.getItem(TOKEN_KEY);
+  const headers = { ...(options.headers || {}) };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  return fetch(url, { ...options, headers });
+}
+
+async function doLogin() {
+  const btn      = document.getElementById('loginBtn');
+  const errDiv   = document.getElementById('loginError');
+  const errMsg   = document.getElementById('loginErrorMsg');
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+
+  if (!username || !password) {
+    errMsg.textContent = 'Please enter your username and password.';
+    errDiv.classList.add('show');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Signing in…';
+  errDiv.classList.remove('show');
+
+  try {
+    const res = await fetch(`${BACKEND_URL}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      sessionStorage.setItem(TOKEN_KEY, data.token);
+      sessionStorage.setItem('avi_username', data.username);
+      sessionStorage.setItem('avi_role',     data.role);
+      currentUser = { username: data.username, role: data.role };
+      applyRoleUI();
+      document.getElementById('loginOverlay').style.display = 'none';
+      document.getElementById('mainNav').style.display      = '';
+      document.getElementById('mainContent').style.display  = '';
+      applyTranslations();
+      // Always land on the Dashboard after login, regardless of any previous state
+      document.querySelectorAll('.view-section').forEach(s=>s.classList.remove('active'));
+      document.getElementById('dashboard').classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+      const dashNav=document.querySelector(".nav-item[onclick*=\"navigate('dashboard'\"]");
+      if(dashNav) dashNav.classList.add('active');
+      boot();
+    } else {
+      errMsg.textContent = 'Invalid username or password.';
+      errDiv.classList.add('show');
+      document.getElementById('loginPass').value = '';
+      document.getElementById('loginPass').focus();
+    }
+  } catch (e) {
+    errMsg.textContent = 'Cannot reach the server. Is the backend running?';
+    errDiv.classList.add('show');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Sign in →';
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem('avi_username');
+  sessionStorage.removeItem('avi_role');
+  currentUser = { username: '', role: '' };
+  document.getElementById('mainNav').style.display     = 'none';
+  document.getElementById('mainContent').style.display = 'none';
+  document.getElementById('loginOverlay').style.display = 'flex';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').classList.remove('show');
+  // Clear polling intervals so they don't fire after logout
+  if (window._pollInterval)  clearInterval(window._pollInterval);
+  if (window._alertInterval) clearInterval(window._alertInterval);
+}
+
+// Allow pressing Enter on the password field to submit
+document.addEventListener('DOMContentLoaded', () => {
+  applyTranslations();
+
+  document.getElementById('loginPass')
+    .addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  document.getElementById('loginUser')
+    .addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('loginPass').focus(); });
+
+  // Check if already authenticated (page refresh)
+  if (sessionStorage.getItem(TOKEN_KEY)) {
+    currentUser = {
+      username: sessionStorage.getItem('avi_username') || '',
+      role:     sessionStorage.getItem('avi_role')     || 'USER'
+    };
+    applyRoleUI();
+    document.getElementById('loginOverlay').style.display = 'none';
+    document.getElementById('mainNav').style.display      = '';
+    document.getElementById('mainContent').style.display  = '';
+    boot();
+  }
+});
+
+/** Show/hide UI elements based on the logged-in user's role. */
+function applyRoleUI() {
+  const isAdmin = currentUser.role === 'ADMIN';
+  // Hide the entire Administration section (label + Users item) for non-admins
+  const adminSection = document.getElementById('navAdminSection');
+  const navUsers     = document.getElementById('navUsers');
+  const display      = isAdmin ? '' : 'none';
+  if (adminSection) adminSection.style.display = display;
+  if (navUsers)     navUsers.style.display     = display;
+}
+
+// ── Sensor catalog ───────────────────────────────────────────────────
+// thresholds: [warnMin, warnMax, critMin, critMax] — mirrors AlertService.THRESHOLDS
+const SENSOR_CATALOG = [
+  {key:"temperature",label:"Temperature",  icon:"🌡️",unit:"°C", color:"#3b82f6",thresholds:[18,28,10,35],   assess(v){return (v<10||v>35)?"CRITICAL":(v<18||v>28)?"WARNING":"OPTIMAL";}},
+  {key:"humidity",   label:"Humidity",     icon:"💧",unit:"%",  color:"#10b981",thresholds:[40,70,25,85],   assess(v){return (v<25||v>85)?"CRITICAL":(v<40||v>70)?"WARNING":"NORMAL";}},
+  {key:"gas",        label:"NH3 (Gas)",    icon:"💨",unit:"ppm",color:"#f59e0b",thresholds:[0,200,0,400],   assess(v){return v>400?"CRITICAL":v>200?"WARNING":"SAFE";}},
+  {key:"co2",        label:"CO2",          icon:"🫁",unit:"ppm",color:"#64748b",thresholds:[0,1000,0,2000], assess(v){return v>2000?"CRITICAL":v>1000?"WARNING":"NORMAL";}},
+  {key:"lux",        label:"Brightness",   icon:"☀️",unit:"Lux",color:"#eab308",thresholds:[100,1000,20,1500],assess(v){return (v<20||v>1500)?"CRITICAL":(v<100||v>1000)?"WARNING":"NORMAL";}},
+  {key:"h2s",        label:"H2S",          icon:"⚗️",unit:"ppm",color:"#ef4444",thresholds:[0,2,0,10],      assess(v){return v>10?"CRITICAL":v>2?"WARNING":"STABLE";}},
+  {key:"pressure",   label:"Pressure",     icon:"📊",unit:"hPa",color:"#8b5cf6",thresholds:[990,1030,970,1050],assess(v){return (v<970||v>1050)?"CRITICAL":(v<990||v>1030)?"WARNING":"NORMAL";}},
+  {key:"weight",     label:"Average Weight",  icon:"⚖️",unit:"g",  color:"#ec4899",thresholds:[null,null,null,null],assess(v){return "MEASURED";}},
+];
+const CAPTEUR_LABELS = Object.fromEntries(SENSOR_CATALOG.map(s=>[s.key,s.label]));
+
+// ── Live thresholds (fetched from backend, always the source of truth) ──
+// Populated by loadLiveThresholds(). Falls back to SENSOR_CATALOG.thresholds
+// (hardcoded defaults) only if the backend hasn't responded yet.
+let liveThresholds = {};
+
+async function loadLiveThresholds(){
+  try{
+    const data = await (await apiFetch(`${BACKEND_URL}/thresholds`)).json();
+    liveThresholds = data; // { sensor: [warnMin, warnMax, critMin, critMax] }
+  }catch(e){
+    console.error('[thresholds] Failed to load live thresholds, using defaults', e);
+  }
+}
+
+// Assesses a sensor value against the live thresholds fetched from the backend, not the hardcoded catalog.
+function assessLive(sensorKey, value){
+  const t = liveThresholds[sensorKey];
+  if(!t){
+    // No live data yet — fall back to catalog defaults so the UI isn't blank
+    const meta = SENSOR_CATALOG.find(s=>s.key===sensorKey);
+    return meta ? meta.assess(value) : 'SAFE';
+  }
+  const [warnMin, warnMax, critMin, critMax] = t;
+  if(value < critMin || value > critMax) return 'CRITICAL';
+  if(value < warnMin || value > warnMax) return 'WARNING';
+  return 'SAFE';
+}
+
+// ════════════════════════════════════════════════════════════════════
+// INTERNATIONALIZATION (FR / EN)
+// ════════════════════════════════════════════════════════════════════
+const I18N = {
+  en: {
+    smartMonitoring: "Smart Monitoring",
+    navMonitoring: "Monitoring",
+    navDashboard: "Dashboard",
+    navAlerts: "Alerts",
+    navStats: "Statistics",
+    navFarmManagement: "Farm Management",
+    navEvents: "Events",
+    navData: "Data",
+    navHistory: "History",
+    navSurveillance: "Surveillance Video",
+    navAdministration: "Administration",
+    navUsers: "Users",
+    logout: "Logout",
+    titleAlerts: "Alerts",
+    titleStats: "Daily Statistics",
+    titleEvents: "Poultry Events",
+    titleHistory: "History sensors",
+    titleSurveillance: "Surveillance Video",
+    titleUsers: "User Management",
+    loginSub: "Smart Poultry Monitoring — Sign in to continue",
+    loginInvalid: "Invalid username or password.",
+    loginUsername: "Username",
+    loginPassword: "Password",
+    loginSignIn: "Sign in →",
+    loginHint: "Access restricted to authorised farm staff only.",
+  },
+  fr: {
+    smartMonitoring: "Surveillance Intelligente",
+    navMonitoring: "Surveillance",
+    navDashboard: "Tableau de bord",
+    navAlerts: "Alertes",
+    navStats: "Statistiques",
+    navFarmManagement: "Gestion de la Ferme",
+    navEvents: "Événements",
+    navData: "Données",
+    navHistory: "Historique",
+    navSurveillance: "Vidéo Surveillance",
+    navAdministration: "Administration",
+    navUsers: "Utilisateurs",
+    logout: "Déconnexion",
+    titleAlerts: "Alertes",
+    titleStats: "Statistiques Journalières",
+    titleEvents: "Événements Avicoles",
+    titleHistory: "Historique des capteurs",
+    titleSurveillance: "Vidéo Surveillance",
+    titleUsers: "Gestion des Utilisateurs",
+    loginSub: "Surveillance Intelligente des Volailles — Connectez-vous",
+    loginInvalid: "Nom d'utilisateur ou mot de passe invalide.",
+    loginUsername: "Nom d'utilisateur",
+    loginPassword: "Mot de passe",
+    loginSignIn: "Se connecter →",
+    loginHint: "Accès réservé au personnel agricole autorisé.",
+  }
+};
+
+let currentLang = localStorage.getItem('avi_lang') || 'en';
+
+/** Apply translations to every element with a data-i18n attribute. */
+function applyTranslations(){
+  const dict = I18N[currentLang] || I18N.en;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    if(dict[key]) el.textContent = dict[key];
+  });
+  // Update active button styling
+  const frBtn=document.getElementById('langBtnFr'), enBtn=document.getElementById('langBtnEn');
+  if(frBtn && enBtn){
+    frBtn.style.background = currentLang==='fr' ? 'var(--accent)' : 'transparent';
+    frBtn.style.color      = currentLang==='fr' ? '#fff' : 'rgba(255,255,255,.6)';
+    enBtn.style.background = currentLang==='en' ? 'var(--accent)' : 'transparent';
+    enBtn.style.color      = currentLang==='en' ? '#fff' : 'rgba(255,255,255,.6)';
+  }
+  document.documentElement.setAttribute('lang', currentLang);
+}
+
+/** Switch the UI language and persist the choice across sessions. */
+function setLanguage(lang){
+  currentLang = lang;
+  localStorage.setItem('avi_lang', lang);
+  applyTranslations();
+}
+
+// ── App state ────────────────────────────────────────────────────────
+let selectedNodeId='', allNodes=[], allBuildings=[], chartInstances={};
+let telemetryBuffer={}, pollInterval=null, droidcamInterval=null;
+let historyDateMode='day', allHistoryRows=[];
+let cameras=[], activeCameraId=null;
+let statsChartInstance=null;
+const currentTelemetryCache={};
+const CAM_KEY='avibiotech_cameras';
+
+// ════════════════════════════════════════════════════════════════════
+// BOOT
+// ════════════════════════════════════════════════════════════════════
+async function boot(){
+  buildSensorPicker();
+  loadCamerasFromStorage();
+  await syncCamerasFromBackend();
+  buildCameraTabBar();
+  await loadLiveThresholds();
+  try {
+    await Promise.all([loadBuildings(),loadNodes()]);
+    document.getElementById('serverBanner').classList.remove('show');
+  } catch(e) {
+    document.getElementById('serverBanner').classList.add('show');
+    return;
+  }
+  populateHistoryNodeFilter();
+  populateStatsSelects();
+  loadAlerts();
+  window._pollInterval  = setInterval(pollTelemetry,3000);
+  window._alertInterval = setInterval(pollAlertBadge,15000);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════════════════════
+function navigate(id,el){
+  document.querySelectorAll('.view-section').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(el)el.classList.add('active');
+  if(id==='alerts')    loadAlerts();
+  if(id==='stats')     {populateStatsSelects();loadStats();}
+  if(id==='flock')     loadFlockEvents();
+  if(id==='history')   loadFirebaseTableLogs();
+  if(id==='surveillance'){buildCameraTabBar();populateCamBuildingDropdown();refreshSnapshotGallery();startGalleryAutoRefresh();}
+  if(id!=='surveillance'){stopDroidcam();stopGalleryAutoRefresh();}
+  if(id==='users') loadUsers();
+}
+
+// ════════════════════════════════════════════════════════════════════
+// BUILDINGS
+// ════════════════════════════════════════════════════════════════════
+async function loadBuildings(){
+  try{const r=await apiFetch(`${BACKEND_URL}/buildings`);allBuildings=await r.json();rebuildBuildingSelects();}
+  catch(e){console.warn('[buildings]',e);}
+}
+function rebuildBuildingSelects(){
+  ['buildingSelect','f-buildingId','ev-buildingId','cam-buildingId'].forEach(id=>{
+    const el=document.getElementById(id); if(!el)return;
+    el.innerHTML='<option value="">— None —</option>';
+    allBuildings.forEach(b=>el.appendChild(new Option(b.name,b.buildingId)));
+  });
+}
+async function submitAddBuilding(){
+  const name=document.getElementById('b-name').value.trim();
+  const location=document.getElementById('b-location').value.trim();
+  const description=document.getElementById('b-description').value.trim();
+  if(!name){showToast('Name is required','error');return;}
+  const btn=document.getElementById('btnSaveBuilding');
+  btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i>';
+  try{
+    const r=await apiFetch(`${BACKEND_URL}/buildings`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,location,description})});
+    if(!r.ok)throw new Error((await r.json()).error||'Error');
+    const c=await r.json();
+    closeModal('addBuildingModal');
+    ['b-name','b-location','b-description'].forEach(id=>document.getElementById(id).value='');
+    showToast(`Building "${c.name}" created!`,'success');
+    await loadBuildings();
+  }catch(e){showToast('Error: '+e.message,'error');}
+  finally{btn.disabled=false;btn.innerHTML='<i class="fas fa-save"></i> Save';}
+}
+
+// ════════════════════════════════════════════════════════════════════
+// NODES
+// ════════════════════════════════════════════════════════════════════
+async function loadNodes(){
+  try{const r=await apiFetch(`${BACKEND_URL}/nodes`);allNodes=await r.json();rebuildNodeDropdown();populateStatsSelects();}
+  catch(e){console.warn('[nodes]',e);}
+}
+function rebuildNodeDropdown(){
+  const bf=document.getElementById('buildingSelect').value;
+  const sel=document.getElementById('objSelect');
+  sel.innerHTML='<option value="">— Select a node —</option>';
+  const filtered=bf?allNodes.filter(n=>n.buildingId===bf):allNodes;
+  filtered.forEach(n=>sel.appendChild(new Option(n.name||n.nodeId,n.nodeId)));
+  sel.appendChild(new Option('Raspberry Pi Central','rpi'));
+  if(selectedNodeId&&[...sel.options].some(o=>o.value===selectedNodeId)){sel.value=selectedNodeId;}
+  else{sel.value='';selectedNodeId='';}
+  // also populate event node dropdown
+  const evSel=document.getElementById('ev-nodeId');
+  if(evSel){evSel.innerHTML='<option value="">— None —</option>';allNodes.forEach(n=>evSel.appendChild(new Option(`${n.name||n.nodeId}`,n.nodeId)));}
+}
+function onBuildingChange(){
+  rebuildNodeDropdown();selectedNodeId='';
+  const bf=document.getElementById('buildingSelect').value;
+  const editBtn=document.getElementById('btnEditBuilding');
+  if(editBtn)editBtn.style.display=bf?'':'none';
+  if(bf){const nodes=allNodes.filter(n=>n.buildingId===bf);renderBuildingOverview(nodes,bf);}
+  else renderDashboardForNode(null);
+}
+function openEditSelectedBuilding(){
+  const bf=document.getElementById('buildingSelect').value;
+  if(bf)openEditBuildingModal(bf);
+}
+function onSelectChange(){
+  selectedNodeId=document.getElementById('objSelect').value;
+  clearInterval(pollInterval);pollInterval=setInterval(pollTelemetry,3000);
+  const node=allNodes.find(n=>n.nodeId===selectedNodeId)||null;
+  if(selectedNodeId==='rpi'){document.getElementById('espView').style.display='none';document.getElementById('rpiDiagnostic').style.display='block';}
+  else{document.getElementById('espView').style.display='block';document.getElementById('rpiDiagnostic').style.display='none';renderDashboardForNode(node);pollTelemetry();}
+}
+
+// ════════════════════════════════════════════════════════════════════
+// DASHBOARD RENDERING
+// ════════════════════════════════════════════════════════════════════
+function renderDashboardForNode(node){
+  Object.values(chartInstances).forEach(c=>c.destroy());chartInstances={};telemetryBuffer={};
+  const kpiRow=document.getElementById('kpiRow');const chartsGrid=document.getElementById('chartsGrid');
+  kpiRow.innerHTML='';chartsGrid.innerHTML='';
+  const label=document.getElementById('nodeContextLabel');
+  if(!node){
+    label.textContent='Select a node to display live data.';
+    document.getElementById('globalStatusText').textContent='—';
+    document.getElementById('dashEmptyState').style.display='block';
+    document.getElementById('kpiRow').style.display='none';
+    document.getElementById('chartsGrid').style.display='none';
+    document.querySelector('.status-bar').style.display='none';
+    return;
+  }
+  document.getElementById('dashEmptyState').style.display='none';
+  document.getElementById('kpiRow').style.display='';
+  document.getElementById('chartsGrid').style.display='';
+  document.querySelector('.status-bar').style.display='';
+  const sensorKeys=(node.sensors&&node.sensors.length>0)?node.sensors:['temperature','humidity','gas'];
+  kpiRow.style.gridTemplateColumns=`repeat(${Math.min(sensorKeys.length,4)},1fr)`;
+  sensorKeys.forEach(key=>{
+    const meta=SENSOR_CATALOG.find(s=>s.key===key);if(!meta)return;
+    const card=document.createElement('div');card.className='kpi-card';card.id=`card-${key}`;
+    card.innerHTML=`<small>${meta.icon} ${meta.label}</small><span class="val" id="val-${key}">--</span><span class="sensor-condition cond-ok" id="cond-${key}">—</span>`;
+    kpiRow.appendChild(card);
+    const cc=document.createElement('div');cc.className='chart-card';
+    cc.innerHTML=`<h4>${meta.icon} ${meta.label} (${meta.unit})</h4><div class="chart-h"><canvas id="chart-${key}"></canvas></div>`;
+    chartsGrid.appendChild(cc);
+    telemetryBuffer[key]=[];
+    chartInstances[key]=new Chart(document.getElementById(`chart-${key}`),{
+      type:'line',data:{labels:[],datasets:[{label:`${meta.label}`,data:[],borderColor:meta.color,backgroundColor:meta.color+'20',tension:.4,fill:true,pointRadius:2}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{grid:{color:'#f1f5f9'}}}}
+    });
+  });
+  label.textContent=`${node.name}`;
+  const editNodeBtn=document.getElementById('btnEditNode');
+  if(editNodeBtn)editNodeBtn.style.display='inline-flex';
+}
+
+function renderBuildingOverview(nodes,buildingId){
+  Object.values(chartInstances).forEach(c=>c.destroy());chartInstances={};
+  document.getElementById('espView').style.display='block';document.getElementById('rpiDiagnostic').style.display='none';
+  const kpiRow=document.getElementById('kpiRow');const chartsGrid=document.getElementById('chartsGrid');
+  kpiRow.innerHTML='';chartsGrid.innerHTML='';
+  const building=allBuildings.find(b=>b.buildingId===buildingId);
+  if(!nodes.length){kpiRow.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><i class="fas fa-microchip"></i><p>No nodes in this building yet.</p><button class="btn btn-blue" style="margin-top:1rem;" onclick="openModal('addNodeModal')"><i class="fas fa-plus"></i> Add</button></div>`;return;}
+  kpiRow.style.gridTemplateColumns=`repeat(${Math.min(nodes.length,3)},1fr)`;
+  nodes.forEach(node=>{
+    const sensors=(node.sensors&&node.sensors.length)?node.sensors:['temperature','humidity','gas'];
+    const card=document.createElement('div');card.className='kpi-card';card.style.cursor='pointer';card.style.minHeight='150px';
+    card.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div><div style="font-size:.95rem;font-weight:800;">${node.name||node.nodeId}</div></div>
+        <span id="node-status-${node.nodeId}" class="sensor-condition cond-ok pulse">PENDING</span>
+      </div>
+      <div id="node-sensors-${node.nodeId}" style="margin-top:8px;border-top:1px solid var(--border);padding-top:8px;">
+        ${sensors.map(k=>{const m=SENSOR_CATALOG.find(s=>s.key===k);return `<div style="display:flex;justify-content:space-between;margin-top:5px;"><span style="font-size:.7rem;color:var(--muted);">${m?m.icon+' '+m.label:k}</span><span style="font-size:.75rem;font-weight:700;" id="ov-${node.nodeId}-${k}">—</span></div>`;}).join('')}
+      </div>
+      <div style="margin-top:10px;display:flex;gap:6px;justify-content:space-between;align-items:center;">
+        <span style="font-size:.7rem;color:var(--accent);font-weight:700;"><i class="fas fa-arrow-right"></i> View details</span>
+        <div style="display:flex;gap:4px;" onclick="event.stopPropagation()">
+          <button class="btn btn-ghost" style="padding:3px 8px;font-size:.68rem;" onclick="openEditNodeModal('${node.nodeId}')"><i class="fas fa-edit"></i></button>
+          <button class="btn btn-ghost" style="padding:3px 8px;font-size:.68rem;color:var(--danger);" onclick="deleteNode('${node.nodeId}')"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>`;
+    card.onclick=()=>{document.getElementById('objSelect').value=node.nodeId;onSelectChange();};
+    kpiRow.appendChild(card);
+  });
+  document.getElementById('nodeContextLabel').textContent=`Building : ${building?building.name:buildingId} — ${nodes.length} node(s)`;
+  document.getElementById('globalStatusText').textContent='GLOBAL VIEW';
+  const dot=document.getElementById('globalStatusDot');dot.style.background='var(--accent)';dot.style.boxShadow='0 0 8px var(--accent)';
+  clearInterval(pollInterval);pollInterval=setInterval(()=>pollBuildingOverview(nodes),4000);
+}
+
+async function pollBuildingOverview(nodes){
+  for(const node of nodes){
+    try{
+      const ep=`${BACKEND_URL}/telemetry/live/${encodeURIComponent(node.nodeId)}`;
+      const data=await(await apiFetch(ep)).json();currentTelemetryCache[node.nodeId]=data;
+      const sensors=(node.sensors&&node.sensors.length)?node.sensors:['temperature','humidity','gas'];
+      let worst='ok';
+      sensors.forEach(key=>{
+        const meta=SENSOR_CATALOG.find(s=>s.key===key);if(!meta||data[key]===undefined)return;
+        const v=parseFloat(data[key]);
+        const el=document.getElementById(`ov-${node.nodeId}-${key}`);
+        if(el)el.textContent=`${v.toFixed(1)} ${meta.unit}`;
+        const a=assessLive(key,v);
+        if(a==='CRITICAL')worst='crit';else if(a==='WARNING'&&worst!=='crit')worst='warn';
+      });
+      const s=document.getElementById(`node-status-${node.nodeId}`);
+      if(s){s.textContent=worst==='crit'?'CRITICAL':worst==='warn'?'WARNING':'OPTIMAL';s.className='sensor-condition '+(worst==='crit'?'cond-crit':worst==='warn'?'cond-warn':'cond-ok');}
+    }catch(e){}
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════
+// TELEMETRY POLL
+// ════════════════════════════════════════════════════════════════════
+async function pollTelemetry(){
+  if(!selectedNodeId||selectedNodeId==='rpi')return;
+  const node=allNodes.find(n=>n.nodeId===selectedNodeId);if(!node)return;
+  try{
+    const ep=`${BACKEND_URL}/telemetry/live/${encodeURIComponent(selectedNodeId)}`;
+    const data=await(await apiFetch(ep)).json();
+    const now=new Date().toLocaleTimeString('en-GB');
+    const sensorKeys=(node.sensors&&node.sensors.length)?node.sensors:['temperature','humidity','gas'];
+    let worst='ok';
+    sensorKeys.forEach(key=>{
+      const meta=SENSOR_CATALOG.find(s=>s.key===key);if(!meta)return;
+      const raw=data[key];if(raw===undefined)return;
+      const val=parseFloat(raw);const a=assessLive(key,val);
+      const valEl=document.getElementById(`val-${key}`);const condEl=document.getElementById(`cond-${key}`);
+      if(valEl)valEl.textContent=isNaN(val)?raw:`${val.toFixed(1)} ${meta.unit}`;
+      if(condEl){condEl.textContent=a;condEl.className='sensor-condition '+(a==='CRITICAL'?'cond-crit':a==='WARNING'?'cond-warn':'cond-ok');}
+      if(chartInstances[key]){const ch=chartInstances[key];ch.data.labels.push(now);ch.data.datasets[0].data.push(val);if(ch.data.labels.length>20){ch.data.labels.shift();ch.data.datasets[0].data.shift();}ch.update('none');}
+      if(a==='CRITICAL')worst='crit';else if(a==='WARNING'&&worst!=='crit')worst='warn';
+    });
+    const dot=document.getElementById('globalStatusDot');const txt=document.getElementById('globalStatusText');
+    if(worst==='crit'){dot.style.background='var(--danger)';dot.style.boxShadow='0 0 8px var(--danger)';txt.style.color='var(--danger)';txt.textContent='IMMEDIATE DANGER';}
+    else if(worst==='warn'){dot.style.background='var(--warning)';dot.style.boxShadow='0 0 8px var(--warning)';txt.style.color='var(--warning)';txt.textContent='MONITORING';}
+    else{dot.style.background='var(--success)';dot.style.boxShadow='0 0 8px var(--success)';txt.style.color='var(--success)';txt.textContent='OPTIMAL';}
+    document.getElementById('lastUpdateTime').textContent='Last update: '+now;
+  }catch(e){}
+}
+
+// ════════════════════════════════════════════════════════════════════
+// ALERTS
+// ════════════════════════════════════════════════════════════════════
+async function loadAlerts(){
+  const unresolvedOnly=document.getElementById('chkUnresolvedOnly')?.checked||false;
+  try{
+    const list=await(await apiFetch(`${BACKEND_URL}/alerts?unresolvedOnly=${unresolvedOnly}&limit=100`)).json();
+    const tbody=document.getElementById('alertsBody');tbody.innerHTML='';
+    let crit=0,warn=0,unres=0;
+    list.forEach(a=>{
+      if(a.level==='CRITICAL')crit++;else warn++;
+      if(!a.resolved)unres++;
+      const time=new Date(a.timestamp).toLocaleString('en-GB');
+      const badge=a.level==='CRITICAL'?'badge-crit':'badge-warn';
+      const row=document.createElement('tr');
+      if(!a.resolved)row.className=a.level==='CRITICAL'?'alert-row-crit':'alert-row-warn';
+      row.innerHTML=`
+        <td style="font-size:.78rem;">${time}</td>
+        <td><span class="badge badge-blue">${a.nodeId||'—'}</span></td>
+        <td><strong>${CAPTEUR_LABELS[a.sensor]||a.sensor}</strong></td>
+        <td><strong>${typeof a.value==='number'?a.value.toFixed(1):a.value}</strong></td>
+        <td><span class="badge ${badge}">${a.level}</span></td>
+        <td style="font-size:.78rem;color:var(--muted);">${a.message||''}</td>
+        <td>${a.resolved?'<span class="badge badge-ok">RESOLVED</span>':'<span class="badge badge-warn pulse">ACTIVE</span>'}</td>
+        <td>${!a.resolved?`<button class="btn btn-ghost" style="padding:4px 10px;font-size:.72rem;" onclick="resolveAlert('${a.alertId}')"><i class="fas fa-check"></i> Resolve</button>`:'—'}</td>`;
+      tbody.appendChild(row);
+    });
+    document.getElementById('kpiAlertTotal').textContent=list.length;
+    document.getElementById('kpiAlertCrit').textContent=crit;
+    document.getElementById('kpiAlertWarn').textContent=warn;
+    document.getElementById('kpiAlertUnres').textContent=unres;
+    updateAlertBadge(unres);
+  }catch(e){console.error('[alerts]',e);}
+}
+async function resolveAlert(alertId){
+  try{await apiFetch(`${BACKEND_URL}/alerts/${encodeURIComponent(alertId)}/resolve`,{method:'PUT'});showToast('Alert resolved','success');loadAlerts();}
+  catch(e){showToast('Error','error');}
+}
+async function pollAlertBadge(){
+  try{const list=await(await apiFetch(`${BACKEND_URL}/alerts?unresolvedOnly=true&limit=1`)).json();updateAlertBadge(list.length>0?'!':0);}catch(e){}
+}
+function updateAlertBadge(count){
+  const nav=document.getElementById('navAlerts');if(!nav)return;
+  let badge=nav.querySelector('.nav-badge');
+  if(count>0){if(!badge){badge=document.createElement('span');badge.className='nav-badge';nav.appendChild(badge);}badge.textContent=count;}
+  else{if(badge)badge.remove();}
+}
+
+// ════════════════════════════════════════════════════════════════════
+// STATISTICS
+// ════════════════════════════════════════════════════════════════════
+function populateStatsSelects(){
+  // Build building filter dropdown
+  const buildingSel=document.getElementById('statsBuildingSel');
+  if(buildingSel){
+    const prevVal=buildingSel.value;
+    buildingSel.innerHTML='<option value="">All buildings</option>';
+    allBuildings.forEach(b=>buildingSel.appendChild(new Option(b.name,b.buildingId)));
+    if(prevVal&&[...buildingSel.options].some(o=>o.value===prevVal))buildingSel.value=prevVal;
+  }
+  rebuildStatsNodeMS();
+}
+/** Rebuild the node checklist, optionally filtered to one building. */
+function rebuildStatsNodeMS(){
+  const buildingFilter=document.getElementById('statsBuildingSel')?.value||'';
+  const nodeContainer=document.getElementById('statsNodeMSOptions');if(!nodeContainer)return;
+  nodeContainer.innerHTML='';
+  const filteredNodes=buildingFilter?allNodes.filter(n=>n.buildingId===buildingFilter):allNodes;
+  filteredNodes.forEach(n=>{
+    const lbl=document.createElement('label');lbl.className='ms-option';
+    lbl.innerHTML=`<input type="checkbox" class="stats-node-cb" value="${n.nodeId}" checked onchange="onStatsNodeChange()"> ${n.name||n.nodeId}`;
+    nodeContainer.appendChild(lbl);
+  });
+  updateStatsNodeLabel();
+  rebuildStatsSensorMS();
+}
+/** Called when the building filter dropdown changes — refilters node list and reloads. */
+function onStatsBuildingChange(){
+  rebuildStatsNodeMS();
+  loadStats();
+}
+function toggleAllStatsNodes(cb){
+  document.querySelectorAll('.stats-node-cb').forEach(c=>c.checked=cb.checked);
+  updateStatsNodeLabel();rebuildStatsSensorMS();
+}
+function updateStatsNodeLabel(){
+  const checked=[...document.querySelectorAll('.stats-node-cb:checked')];
+  const total=document.querySelectorAll('.stats-node-cb').length;
+  const lbl=document.getElementById('statsNodeMSLabel');
+  const allCb=document.getElementById('statsNodeAll');
+  if(!checked.length){lbl.innerHTML='None';if(allCb)allCb.checked=false;}
+  else if(checked.length===total){lbl.innerHTML='All nodes <span class="ms-count">'+total+'</span>';if(allCb)allCb.checked=true;}
+  else{lbl.innerHTML=checked.length+' node(s) <span class="ms-count">'+checked.length+'</span>';if(allCb)allCb.checked=false;}
+}
+function onStatsNodeChange(){updateStatsNodeLabel();rebuildStatsSensorMS();}
+function rebuildStatsSensorMS(){
+  const selectedNodeIds=[...document.querySelectorAll('.stats-node-cb:checked')].map(c=>c.value);
+  const sensorSet=new Set();
+  selectedNodeIds.forEach(nid=>{const node=allNodes.find(n=>n.nodeId===nid);if(node&&node.sensors)node.sensors.forEach(s=>sensorSet.add(s));});
+  if(!sensorSet.size)SENSOR_CATALOG.forEach(s=>sensorSet.add(s.key));
+  const container=document.getElementById('statsSensorMSOptions');if(!container)return;
+  const prevChecked=new Set([...document.querySelectorAll('.stats-sensor-cb:checked')].map(c=>c.value));
+  container.innerHTML='';
+  sensorSet.forEach(key=>{
+    const meta=SENSOR_CATALOG.find(s=>s.key===key);
+    const isChecked=prevChecked.size===0||prevChecked.has(key);
+    const lbl=document.createElement('label');lbl.className='ms-option';
+    lbl.innerHTML=`<input type="checkbox" class="stats-sensor-cb" value="${key}" ${isChecked?'checked':''} onchange="updateStatsSensorLabel()"> ${meta?meta.label:key}${meta?' ('+meta.unit+')':''}`;
+    container.appendChild(lbl);
+  });
+  updateStatsSensorLabel();
+}
+function toggleAllStatsSensors(cb){document.querySelectorAll('.stats-sensor-cb').forEach(c=>c.checked=cb.checked);updateStatsSensorLabel();}
+function updateStatsSensorLabel(){
+  const checked=[...document.querySelectorAll('.stats-sensor-cb:checked')];
+  const total=document.querySelectorAll('.stats-sensor-cb').length;
+  const lbl=document.getElementById('statsSensorMSLabel');
+  const allCb=document.getElementById('statsSensorAll');
+  if(!checked.length){lbl.innerHTML='None';if(allCb)allCb.checked=false;}
+  else if(checked.length===total){lbl.innerHTML='All sensors <span class="ms-count">'+total+'</span>';if(allCb)allCb.checked=true;}
+  else{lbl.innerHTML=checked.length+' sensor(s) <span class="ms-count">'+checked.length+'</span>';if(allCb)allCb.checked=false;}
+}
+async function loadStats(){
+  const buildingFilter=document.getElementById('statsBuildingSel')?.value||'';
+  const selectedNodes=[...document.querySelectorAll('.stats-node-cb:checked')].map(c=>c.value);
+  const selectedSensors=[...document.querySelectorAll('.stats-sensor-cb:checked')].map(c=>c.value);
+  const days=document.getElementById('statsDaysSel')?.value||30;
+  try{
+    // Fetch all data then filter client-side (backend only supports single node/sensor)
+    const qs=new URLSearchParams({days});
+    const list=await(await apiFetch(`${BACKEND_URL}/stats/daily?${qs}`)).json();
+    // Client-side filter by selected building, nodes and sensors
+    const filtered=list.filter(r=>{
+      if(buildingFilter){
+        const node=allNodes.find(n=>n.nodeId===r.nodeId);
+        if(!node||node.buildingId!==buildingFilter)return false;
+      }
+      if(selectedNodes.length&&!selectedNodes.includes(r.nodeId))return false;
+      if(selectedSensors.length&&!selectedSensors.includes(r.sensor))return false;
+      return true;
+    });
+    renderStatsTable(filtered);renderStatsChart(filtered);
+  }catch(e){console.error('[stats]',e);}
+}
+function renderStatsTable(list){
+  const tbody=document.getElementById('statsBody');tbody.innerHTML='';
+  if(!list.length){tbody.innerHTML=`<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:2rem;">No statistics yet. Stats are computed every hour.</td></tr>`;return;}
+  list.forEach(r=>{
+    const meta=SENSOR_CATALOG.find(s=>s.key===r.sensor);
+    const node=allNodes.find(n=>n.nodeId===r.nodeId);
+    const building=node?allBuildings.find(b=>b.buildingId===node.buildingId):null;
+    tbody.innerHTML+=`<tr>
+      <td><strong>${r.date}</strong></td>
+      <td>${building?building.name:'—'}</td>
+      <td><span class="badge badge-blue">${node?node.name:r.nodeId}</span></td>
+      <td>${meta?meta.label:r.sensor}${meta?' ('+meta.unit+')':''}</td>
+      <td><strong>${r.avg}</strong> ${meta?meta.unit:''}</td>
+      <td>${r.min} ${meta?meta.unit:''}</td>
+      <td>${r.max} ${meta?meta.unit:''}</td>
+      <td>${r.count}</td></tr>`;
+  });
+}
+function renderStatsChart(list){
+  if(statsChartInstance){statsChartInstance.destroy();statsChartInstance=null;}
+  const grouped={};
+  list.forEach(r=>{const key=`${r.nodeId}|${r.sensor}`;if(!grouped[key])grouped[key]=[];grouped[key].push(r);});
+  const labels=[...new Set(list.map(r=>r.date))].sort();
+  const colors=['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#06b6d4','#84cc16'];
+  const datasets=Object.entries(grouped).map(([key,rows],i)=>{
+    const [nId,sen]=key.split('|');const meta=SENSOR_CATALOG.find(s=>s.key===sen);const nodeObj=allNodes.find(n=>n.nodeId===nId);
+    return{label:`${nodeObj?nodeObj.name:nId} - ${meta?meta.label:sen}${meta?' ('+meta.unit+')':''}`,data:labels.map(d=>{const r=rows.find(x=>x.date===d);return r?r.avg:null;}),borderColor:colors[i%colors.length],backgroundColor:colors[i%colors.length]+'20',tension:.4,fill:false,pointRadius:3,spanGaps:true};
+  });
+  const ctx=document.getElementById('statsChart');if(!ctx)return;
+  statsChartInstance=new Chart(ctx,{type:'line',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{boxWidth:12,font:{size:11}}}},scales:{x:{grid:{color:'#f1f5f9'}},y:{grid:{color:'#f1f5f9'}}}}});
+}
+
+// ════════════════════════════════════════════════════════════════════
+// FLOCK EVENTS
+// ════════════════════════════════════════════════════════════════════
+const FLOCK_ICONS={MORTALITY:'💀 Mortality',ARRIVAL:'✅ Arrival',DEPARTURE:'📦 Departure',VACCINATION:'💉 Vaccination',NOTE:'📝 Note'};
+const FLOCK_COLORS={MORTALITY:'badge-crit',ARRIVAL:'badge-ok',DEPARTURE:'badge-warn',VACCINATION:'badge-blue',NOTE:'badge-gray'};
+async function loadFlockEvents(){
+  try{
+    const list=await(await apiFetch(`${BACKEND_URL}/flock-events?limit=100`)).json();
+    const tbody=document.getElementById('flockBody');tbody.innerHTML='';
+    let mort=0,arr=0,dep=0,vacc=0;
+    if(!list.length){tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem;"><i class="fas fa-feather" style="display:block;font-size:2rem;margin-bottom:.5rem;opacity:.3;"></i>No events recorded yet.</td></tr>`;return;}
+    list.forEach(ev=>{
+      if(ev.type==='MORTALITY')mort+=ev.count||0;
+      if(ev.type==='ARRIVAL')arr+=ev.count||0;
+      if(ev.type==='DEPARTURE')dep+=ev.count||0;
+      if(ev.type==='VACCINATION')vacc+=ev.count||0;
+      const time=new Date(ev.timestamp).toLocaleString('en-GB');
+      const building=allBuildings.find(b=>b.buildingId===ev.buildingId);
+      const node=allNodes.find(n=>n.nodeId===ev.nodeId);
+      tbody.innerHTML+=`<tr>
+        <td style="font-size:.78rem;">${time}</td>
+        <td><span class="badge ${FLOCK_COLORS[ev.type]||'badge-gray'}">${FLOCK_ICONS[ev.type]||''} ${ev.type}</span></td>
+        <td style="font-size:.8rem;">${building?building.name:ev.buildingId||'—'}${node?` / ${node.name}`:''}</td>
+        <td><strong>${ev.count||0}</strong> heads</td>
+        <td>${ev.recordedBy||'—'}</td>
+        <td style="font-size:.78rem;color:var(--muted);">${ev.notes||''}</td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-ghost" style="padding:3px 8px;font-size:.7rem;" onclick='openEditFlockModal(${JSON.stringify(ev).replace(/'/g,"&apos;")})'><i class="fas fa-edit"></i></button>
+          <button class="btn btn-ghost" style="padding:3px 8px;font-size:.7rem;color:var(--danger);" onclick="deleteFlockEventConfirm('${ev.eventId}')"><i class="fas fa-trash"></i></button>
+        </td></tr>`;
+    });
+    document.getElementById('flockTotal').textContent=list.length;
+    document.getElementById('flockMort').textContent=mort;
+    document.getElementById('flockArrival').textContent=arr;
+    document.getElementById('flockDep').textContent=dep;
+    document.getElementById('flockVacc').textContent=vacc;
+  }catch(e){console.error('[flock]',e);}
+}
+/** Reset modal to "Add" mode and open it. */
+function openAddFlockModal(){
+  document.getElementById('flockModalTitle').innerHTML='<i class="fas fa-feather" style="color:var(--success);margin-right:8px;"></i>Add an Event';
+  document.getElementById('ev-eventId').value='';
+  document.getElementById('ev-type').value='MORTALITY';
+  document.getElementById('ev-buildingId').value='';
+  document.getElementById('ev-nodeId').value='';
+  document.getElementById('ev-count').value='0';
+  document.getElementById('ev-by').value='';
+  document.getElementById('ev-notes').value='';
+  document.getElementById('btnSaveEvent').innerHTML='<i class="fas fa-save"></i> Save';
+  openModal('addFlockModal');
+}
+
+/** Populate modal with existing event data and switch to "Edit" mode. */
+function openEditFlockModal(ev){
+  document.getElementById('flockModalTitle').innerHTML='<i class="fas fa-edit" style="color:var(--accent);margin-right:8px;"></i>Edit Event';
+  document.getElementById('ev-eventId').value=ev.eventId||'';
+  document.getElementById('ev-type').value=ev.type||'MORTALITY';
+  document.getElementById('ev-buildingId').value=ev.buildingId||'';
+  document.getElementById('ev-nodeId').value=ev.nodeId||'';
+  document.getElementById('ev-count').value=ev.count||0;
+  document.getElementById('ev-by').value=ev.recordedBy||'';
+  document.getElementById('ev-notes').value=ev.notes||'';
+  document.getElementById('btnSaveEvent').innerHTML='<i class="fas fa-save"></i> Update';
+  openModal('addFlockModal');
+}
+
+/** Create a new event OR update an existing one, depending on ev-eventId. */
+async function submitAddFlockEvent(){
+  const eventId=document.getElementById('ev-eventId').value;
+  const type=document.getElementById('ev-type').value;
+  const buildingId=document.getElementById('ev-buildingId').value;
+  const nodeId=document.getElementById('ev-nodeId').value;
+  const count=parseInt(document.getElementById('ev-count').value)||0;
+  const recordedBy=document.getElementById('ev-by').value.trim();
+  const notes=document.getElementById('ev-notes').value.trim();
+  const btn=document.getElementById('btnSaveEvent');
+  btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i>';
+  try{
+    const body=JSON.stringify({type,buildingId,nodeId,count,recordedBy,notes});
+    let r;
+    if(eventId){
+      // Edit mode — update existing event
+      r=await apiFetch(`${BACKEND_URL}/flock-events/${encodeURIComponent(eventId)}`,{method:'PUT',headers:{'Content-Type':'application/json'},body});
+    }else{
+      // Create mode — new event
+      r=await apiFetch(`${BACKEND_URL}/flock-events`,{method:'POST',headers:{'Content-Type':'application/json'},body});
+    }
+    if(!r.ok)throw new Error((await r.json()).error||'Error');
+    closeModal('addFlockModal');
+    showToast(eventId?'Event updated!':'Event saved!','success');
+    loadFlockEvents();
+  }catch(e){showToast('Error: '+e.message,'error');}
+  finally{btn.disabled=false;btn.innerHTML=eventId?'<i class="fas fa-save"></i> Update':'<i class="fas fa-save"></i> Save';}
+}
+
+/** Confirm and delete a flock event. Does not affect telemetry/alerts history. */
+async function deleteFlockEventConfirm(eventId){
+  if(!confirm('Delete this event? This action cannot be undone.'))return;
+  try{
+    const r=await apiFetch(`${BACKEND_URL}/flock-events/${encodeURIComponent(eventId)}`,{method:'DELETE'});
+    if(!r.ok)throw new Error((await r.json()).error||'Error');
+    showToast('Event deleted','success');
+    loadFlockEvents();
+  }catch(e){showToast('Error: '+e.message,'error');}
+}
+
+// ════════════════════════════════════════════════════════════════════
+// HISTORY — multi-select filters
+// ════════════════════════════════════════════════════════════════════
+let historyDateMode2='day';
+function setDateMode(mode){
+  historyDateMode2=mode;
+  const dw=document.getElementById('dayPickerWrap');
+  const pw=document.getElementById('periodPickerWrap');
+  const pwt=document.getElementById('periodPickerWrapTo');
+  const bd=document.getElementById('btnModeDay');const bp=document.getElementById('btnModePeriod');
+  if(mode==='day'){dw.style.display='';pw.style.display='none';pwt.style.display='none';bd.style.background='var(--primary)';bd.style.color='white';bp.style.background='white';bp.style.color='var(--muted)';}
+  else{dw.style.display='none';pw.style.display='';pwt.style.display='';bp.style.background='var(--primary)';bp.style.color='white';bd.style.background='white';bd.style.color='var(--muted)';}
+}
+// Multi-select helpers
+function toggleMS(id){
+  document.querySelectorAll('.multi-select-dropdown').forEach(d=>{if(d.id!==id)d.classList.remove('open');});
+  document.getElementById(id).classList.toggle('open');
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.multi-select-wrap'))document.querySelectorAll('.multi-select-dropdown').forEach(d=>d.classList.remove('open'));});
+
+function populateHistoryNodeFilter(){
+  const container=document.getElementById('nodeMSOptions');if(!container)return;
+  container.innerHTML='';
+  allNodes.forEach(n=>{
+    const lbl=document.createElement('label');lbl.className='ms-option';
+    lbl.innerHTML=`<input type="checkbox" class="node-ms-cb" value="${n.nodeId}" checked onchange="updateNodeMSLabel()"> ${n.name||n.nodeId}`;
+    container.appendChild(lbl);
+  });
+  updateNodeMSLabel();
+  rebuildSensorMSFromNodes();
+}
+function toggleAllNodes(cb){
+  document.querySelectorAll('.node-ms-cb').forEach(c=>c.checked=cb.checked);updateNodeMSLabel();rebuildSensorMSFromNodes();
+}
+function updateNodeMSLabel(){
+  const checked=[...document.querySelectorAll('.node-ms-cb:checked')];
+  const all=document.querySelectorAll('.node-ms-cb').length;
+  const lbl=document.getElementById('nodeMSLabel');
+  const allCb=document.getElementById('nodeAll');
+  if(checked.length===0){lbl.innerHTML='None';if(allCb)allCb.checked=false;}
+  else if(checked.length===all){lbl.innerHTML='All <span class="ms-count">'+all+'</span>';if(allCb)allCb.checked=true;}
+  else{lbl.innerHTML=checked.length+' selected <span class="ms-count">'+checked.length+'</span>';if(allCb)allCb.checked=false;}
+  rebuildSensorMSFromNodes();
+}
+function rebuildSensorMSFromNodes(){
+  const selectedNodeIds=[...document.querySelectorAll('.node-ms-cb:checked')].map(c=>c.value);
+  const sensorSet=new Set();
+  selectedNodeIds.forEach(nid=>{const node=allNodes.find(n=>n.nodeId===nid);if(node&&node.sensors)node.sensors.forEach(s=>sensorSet.add(s));});
+  if(!sensorSet.size)SENSOR_CATALOG.forEach(s=>sensorSet.add(s.key));
+  const container=document.getElementById('sensorMSOptions');if(!container)return;
+  container.innerHTML='';
+  sensorSet.forEach(key=>{
+    const meta=SENSOR_CATALOG.find(s=>s.key===key);
+    const lbl=document.createElement('label');lbl.className='ms-option';
+    lbl.innerHTML=`<input type="checkbox" class="sensor-ms-cb" value="${key}" checked onchange="updateSensorMSLabel()"> ${meta?meta.icon+' '+meta.label:key}`;
+    container.appendChild(lbl);
+  });
+  updateSensorMSLabel();
+}
+function toggleAllSensors(cb){document.querySelectorAll('.sensor-ms-cb').forEach(c=>c.checked=cb.checked);updateSensorMSLabel();}
+function updateSensorMSLabel(){
+  const checked=[...document.querySelectorAll('.sensor-ms-cb:checked')];
+  const all=document.querySelectorAll('.sensor-ms-cb').length;
+  const lbl=document.getElementById('sensorMSLabel');
+  const allCb=document.getElementById('sensorAll');
+  if(!checked.length){lbl.innerHTML='None';if(allCb)allCb.checked=false;}
+  else if(checked.length===all){lbl.innerHTML='All <span class="ms-count">'+all+'</span>';if(allCb)allCb.checked=true;}
+  else{lbl.innerHTML=checked.length+' <span class="ms-count">'+checked.length+'</span>';if(allCb)allCb.checked=false;}
+}
+async function loadFirebaseTableLogs(){
+  const tbody=document.getElementById('hBody');
+  tbody.innerHTML=`<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem;"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>`;
+  try{
+    const list=await(await apiFetch(`${BACKEND_URL}/telemetry/history?limit=500`)).json();
+    allHistoryRows=list;
+    const today=new Date().toISOString().slice(0,10);
+    document.getElementById('filterDay').value=today;
+    document.getElementById('filterFrom').value=today;
+    document.getElementById('filterTo').value=today;
+    applyHistoryFilter();
+  }catch(e){tbody.innerHTML=`<tr><td colspan="5" style="text-align:center;color:var(--danger);">Error</td></tr>`;}
+}
+function applyHistoryFilter(){
+  const selectedNodes=[...document.querySelectorAll('.node-ms-cb:checked')].map(c=>c.value);
+  const selectedSensors=[...document.querySelectorAll('.sensor-ms-cb:checked')].map(c=>c.value);
+  let tsFrom=0,tsTo=Infinity;
+  if(historyDateMode2==='day'){
+    const day=document.getElementById('filterDay').value;
+    if(day){tsFrom=new Date(day+'T00:00:00').getTime();tsTo=new Date(day+'T23:59:59').getTime();}
+  }else{
+    const f=document.getElementById('filterFrom').value;const t=document.getElementById('filterTo').value;
+    if(f)tsFrom=new Date(f+'T00:00:00').getTime();if(t)tsTo=new Date(t+'T23:59:59').getTime();
+  }
+  const filtered=allHistoryRows.filter(row=>{
+    if(row.timestamp<tsFrom||row.timestamp>tsTo)return false;
+    if(selectedNodes.length&&!selectedNodes.includes(row.node))return false;
+    if(selectedSensors.length){const id=row.id||'';const key=Object.keys(CAPTEUR_LABELS).find(k=>id.startsWith(k));if(key&&!selectedSensors.includes(key))return false;}
+    return true;
+  });
+  renderHistoryTable(filtered);
+  document.getElementById('historyCount').textContent=`${filtered.length} record${filtered.length!==1?'s':''}`;
+  document.querySelectorAll('.multi-select-dropdown').forEach(d=>d.classList.remove('open'));
+}
+function renderHistoryTable(rows){
+  const tbody=document.getElementById('hBody');tbody.innerHTML='';
+  if(!rows.length){tbody.innerHTML=`<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem;"><i class="fas fa-inbox" style="font-size:1.5rem;display:block;margin-bottom:.5rem;opacity:.3;"></i>No data for this period</td></tr>`;return;}
+  rows.forEach(row=>{
+    const time=new Date(row.timestamp).toLocaleString('en-GB');
+    const id=row.id||'';const sensorKey=Object.keys(CAPTEUR_LABELS).find(k=>id.startsWith(k))||id.split('_')[0];
+    const sensor=CAPTEUR_LABELS[sensorKey]||sensorKey||'Sensor';
+    const meta=SENSOR_CATALOG.find(s=>s.key===sensorKey);
+    const val=typeof row.value==='number'?row.value.toFixed(2):row.value;
+    tbody.innerHTML+=`<tr><td style="font-size:.8rem;">${time}</td><td><span class="badge badge-blue">${row.node||'—'}</span></td><td><strong>${sensor}</strong></td><td>${val}${meta?' '+meta.unit:''}</td><td><span style="color:var(--success);font-weight:700;">✓</span></td></tr>`;
+  });
+}
+
+// ════════════════════════════════════════════════════════════════════
+// PDF EXPORT
+// ════════════════════════════════════════════════════════════════════
+function generatePDF(){
+  const{jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight();
+  const allRows=[...document.querySelectorAll('#hBody tr')].filter(tr=>tr.cells.length===5).map(tr=>[...tr.cells].map(td=>td.innerText.trim()));
+  const navy=[15,23,42], blue=[59,130,246], light=[248,250,252], muted=[100,116,139], white=[255,255,255];
+  const statusColors={'SAFE':[5,150,105],'OPTIMAL':[5,150,105],'NORMAL':[5,150,105],'WARNING':[217,119,6],'CRITICAL':[220,38,38]};
+
+  // ── Building name ──────────────────────────────────────────────────────
+  const buildingId=document.getElementById('buildingSelect')?.value||'';
+  const buildingObj=allBuildings.find(b=>b.buildingId===buildingId);
+  const buildingName=buildingObj?buildingObj.name:(buildingId||'All Buildings');
+
+  // ── Helper: draw header (first page) ──────────────────────────────────
+  function drawHeader(){
+    doc.setFillColor(...navy); doc.rect(0,0,W,38,'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(20); doc.setTextColor(...white);
+    doc.text('AVIBIOTECH',14,15);
+    doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(150,180,230);
+    doc.text('SMART IOT MONITORING PLATFORM',14,21);
+    doc.setFillColor(...blue); doc.roundedRect(14,25,80,9,1,1,'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(...white);
+    doc.text('BUILDING: '+buildingName.toUpperCase(),18,31);
+    doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...white);
+    doc.text('HISTORY REPORT',W-14,14,{align:'right'});
+    doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(170,190,220);
+    doc.text('Generated: '+new Date().toLocaleString('en-GB'),W-14,21,{align:'right'});
+    doc.setFillColor(...blue); doc.rect(0,38,W,2,'F');
+  }
+
+  // ── Helper: draw sensor stat boxes for a node ──────────────────────────
+  function drawSensorStats(nodeRows, startY){
+    const sensorGroups={};
+    nodeRows.forEach(r=>{
+      const sensor=r[2]; const val=parseFloat(r[3]);
+      if(isNaN(val)) return;
+      if(!sensorGroups[sensor]) sensorGroups[sensor]={vals:[],unit:''};
+      sensorGroups[sensor].vals.push(val);
+      const meta=SENSOR_CATALOG.find(s=>s.label===sensor||s.key===sensor.toLowerCase());
+      if(meta) sensorGroups[sensor].unit=meta.unit||'';
+    });
+    const sensorKeys=Object.keys(sensorGroups);
+    if(!sensorKeys.length) return startY;
+
+    doc.setFont('helvetica','bold'); doc.setFontSize(6.5); doc.setTextColor(...muted);
+    doc.text('STATISTICS PER SENSOR', 14, startY);
+    startY+=5;
+
+    const boxW=(W-28-4)/2;
+    const boxH=22;
+    sensorKeys.forEach((sensorLabel,idx)=>{
+      const col=idx%2; const row=Math.floor(idx/2);
+      const x=14+col*(boxW+4);
+      const y=startY+row*(boxH+3);
+      const g=sensorGroups[sensorLabel];
+      const vals=g.vals;
+      const avg=(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2);
+      const min=Math.min(...vals).toFixed(2);
+      const max=Math.max(...vals).toFixed(2);
+      const unit=g.unit;
+      doc.setFillColor(...white); doc.setDrawColor(220,230,240);
+      doc.roundedRect(x,y,boxW,boxH,2,2,'FD');
+      doc.setFillColor(...blue); doc.roundedRect(x,y,boxW,6,2,2,'F');
+      doc.rect(x,y+3,boxW,3,'F');
+      doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(...white);
+      doc.text(sensorLabel.toUpperCase(),x+boxW/2,y+4.5,{align:'center'});
+      const statW=boxW/4;
+      const labels=['AVG','MIN','MAX','READINGS'];
+      const values=[avg+' '+unit, min+' '+unit, max+' '+unit, String(vals.length)];
+      labels.forEach((lbl,i)=>{
+        const sx=x+i*statW+statW/2;
+        doc.setFont('helvetica','normal'); doc.setFontSize(5.5); doc.setTextColor(...muted);
+        doc.text(lbl,sx,y+11,{align:'center'});
+        doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(...navy);
+        doc.text(values[i],sx,y+18,{align:'center'});
+      });
+    });
+    return startY+Math.ceil(sensorKeys.length/2)*(boxH+3)+6;
+  }
+
+  // ── Group ALL rows by node ─────────────────────────────────────────────
+  const nodeMap={};
+  allRows.forEach(r=>{
+    const nodeId=r[1];
+    if(!nodeMap[nodeId]) nodeMap[nodeId]=[];
+    nodeMap[nodeId].push(r);
+  });
+  const nodeIds=Object.keys(nodeMap);
+
+  // ── Page 1: header + filter summary ───────────────────────────────────
+  drawHeader();
+  doc.setFillColor(...light); doc.roundedRect(14,44,W-28,20,2,2,'F');
+  doc.setDrawColor(220,230,240); doc.roundedRect(14,44,W-28,20,2,2,'S');
+  doc.setFont('helvetica','bold'); doc.setFontSize(6.5); doc.setTextColor(...muted);
+  doc.text('FILTER CRITERIA',19,50);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...navy);
+  const selectedNodes=[...document.querySelectorAll('.node-ms-cb:checked')].map(c=>c.value).join(', ')||'All';
+  const selectedSensors=[...document.querySelectorAll('.sensor-ms-cb:checked')].map(c=>c.value).map(k=>CAPTEUR_LABELS[k]||k).join(', ')||'All';
+  let dateLbl=historyDateMode2==='day'?(document.getElementById('filterDay').value||'All dates'):((document.getElementById('filterFrom').value||'...')+' → '+(document.getElementById('filterTo').value||'...'));
+  doc.text('Period: '+dateLbl,19,57);
+  doc.text('Nodes: '+selectedNodes.slice(0,45),90,57);
+  doc.text('Results: '+allRows.length+' record(s)',19,63);
+  doc.text('Sensors: '+selectedSensors.slice(0,45),90,63);
+
+  let currentY=70;
+
+  // ── One section per node ───────────────────────────────────────────────
+  nodeIds.forEach((nodeId, nodeIndex)=>{
+    const nodeRows=nodeMap[nodeId];
+    // Get node display name from allNodes
+    const nodeObj=allNodes.find(n=>n.nodeId===nodeId);
+    const nodeName=nodeObj?(nodeObj.name||nodeObj.nodeId):nodeId;
+
+    // Add a new page for each node after the first
+    if(nodeIndex>0){
+      doc.addPage();
+      currentY=14;
+    }
+
+    // ── Node section header bar ──────────────────────────────────────────
+    doc.setFillColor(...navy); doc.roundedRect(14,currentY,W-28,10,2,2,'F');
+    // Left accent
+    doc.setFillColor(...blue); doc.roundedRect(14,currentY,4,10,2,2,'F');
+    doc.rect(16,currentY,2,10,'F');
+    // Node name
+    doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(...white);
+    doc.text('NODE: '+nodeName.toUpperCase(),22,currentY+6.5);
+    // Node ID badge on right
+    doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(150,180,230);
+    doc.text(nodeId+'  —  '+nodeRows.length+' record(s)',W-16,currentY+6.5,{align:'right'});
+    currentY+=14;
+
+    // ── Per-sensor stats for this node ───────────────────────────────────
+    currentY=drawSensorStats(nodeRows, currentY);
+
+    // ── Data table for this node (without Node column since it's in header) ──
+    const tableRows=nodeRows.map(r=>[r[0],r[2],r[3],r[4]]); // ts, sensor, value, status
+    doc.autoTable({
+      head:[['Timestamp','Sensor','Value','Status']],
+      body:tableRows,
+      startY:currentY,
+      margin:{left:14,right:14},
+      styles:{font:'helvetica',fontSize:7.5,cellPadding:3,textColor:navy,lineColor:[226,232,240],lineWidth:.25},
+      headStyles:{fillColor:[30,41,59],textColor:white,fontStyle:'bold',fontSize:8},
+      alternateRowStyles:{fillColor:light},
+      columnStyles:{0:{cellWidth:48},1:{cellWidth:38},2:{cellWidth:34},3:{cellWidth:28}},
+      didParseCell:function(data){
+        if(data.column.index===3&&data.section==='body'){
+          const s=data.cell.raw;
+          data.cell.styles.textColor=statusColors[s]||navy;
+          data.cell.styles.fontStyle='bold';
+        }
+      }
+    });
+    currentY=doc.lastAutoTable.finalY+8;
+  });
+
+  // ── FOOTER on every page ───────────────────────────────────────────────
+  const pc=doc.internal.getNumberOfPages();
+  for(let i=1;i<=pc;i++){
+    doc.setPage(i);
+    doc.setFillColor(...navy); doc.rect(0,H-11,W,11,'F');
+    doc.setFont('helvetica','normal'); doc.setFontSize(6.5); doc.setTextColor(140,160,190);
+    doc.text('AVIBIOTECH — '+buildingName+' — Confidential Report',14,H-4);
+    doc.text('Page '+i+' / '+pc,W-14,H-4,{align:'right'});
+  }
+
+  doc.save('avibiotech-history-'+buildingName.replace(/\s+/g,'-').toLowerCase()+'-'+new Date().toISOString().slice(0,10)+'.pdf');
+  showToast('PDF exported','success');
+}
+
+// ════════════════════════════════════════════════════════════════════
+// CAMERA
+// ════════════════════════════════════════════════════════════════════
+function saveCameras(){try{localStorage.setItem(CAM_KEY,JSON.stringify(cameras));}catch(e){}}
+function loadCamerasFromStorage(){try{const r=localStorage.getItem(CAM_KEY);if(r)cameras=JSON.parse(r);}catch(e){cameras=[];}}
+// Merges backend-registered cameras into the local list, covering fresh browsers/devices.
+async function syncCamerasFromBackend(){
+  try{
+    const remote=await(await apiFetch(`${BACKEND_URL}/cameras`)).json();
+    remote.forEach(rc=>{
+      if(!cameras.some(c=>c.id===rc.cameraId)){
+        cameras.push({id:rc.cameraId,name:rc.name,type:'droidcam',ip:'',port:'',url:rc.url,buildingId:'',notes:''});
+      }
+    });
+    saveCameras();
+  }catch(e){console.error('[camera sync] failed to pull from server',e);}
+}
+function buildCameraTabBar(){
+  const bar=document.getElementById('cameraTabBar');if(!bar)return;
+  bar.innerHTML='';
+  if(!cameras.length){bar.innerHTML='<span style="font-size:.8rem;color:var(--muted);">No cameras. Click Add Camera.</span>';return;}
+  cameras.forEach(cam=>{
+    const btn=document.createElement('button');btn.className='cam-tab'+(cam.id===activeCameraId?' active':'');
+    btn.innerHTML=`<i class="fas fa-camera"></i> ${cam.name} <span class="badge badge-gray" style="font-size:.6rem;">${cam.type.toUpperCase()}</span><span onclick="event.stopPropagation();openEditCameraModal('${cam.id}')" style="margin-left:6px;color:var(--accent);opacity:.7;font-size:.7rem;"><i class="fas fa-edit"></i></span><span onclick="deleteCamera('${cam.id}',event)" style="margin-left:4px;color:#ef4444;opacity:.6;font-size:.7rem;"><i class="fas fa-times"></i></span>`;
+    btn.onclick=e=>{if(e.target.closest('[onclick*=deleteCamera]')||e.target.closest('[onclick*=openEditCameraModal]'))return;selectCamera(cam.id);};
+    bar.appendChild(btn);
+  });
+}
+function selectCamera(id){
+  stopDroidcam();activeCameraId=id;buildCameraTabBar();
+  const cam=cameras.find(c=>c.id===id);if(!cam)return;
+  document.getElementById('placeholderTitle').textContent=cam.name.toUpperCase();
+  document.getElementById('placeholderSub').textContent=cam.url;
+  document.getElementById('btnConnectCam').style.display='inline-flex';
+  document.getElementById('btnStopCam').style.display='none';
+  document.getElementById('videoPlaceholder').style.display='flex';
+  document.getElementById('liveVideoFeed').style.display='none';
+  document.getElementById('camOverlayName').textContent=cam.name;
+  document.getElementById('camInfoOverlay').style.display='flex';
+  document.getElementById('camOverlayStatus').textContent='OFFLINE';
+}
+function connectSelectedCamera(){const cam=cameras.find(c=>c.id===activeCameraId);if(cam)startCameraPolling(cam.url,cam.name);}
+function startCameraPolling(url,name){
+  stopDroidcam();
+  const img=document.getElementById('liveVideoFeed'),ph=document.getElementById('videoPlaceholder'),st=document.getElementById('camOverlayStatus');
+  let err=0;
+  let shotUrl=url;
+  img.style.display='block'; ph.style.display='none';
+  document.getElementById('btnConnectCam').style.display='none';
+  document.getElementById('btnStopCam').style.display='inline-flex';
+  if(document.getElementById('camInfoOverlay')) document.getElementById('camInfoOverlay').style.display='flex';
+  function f(){img.src=`${BACKEND_URL}/surveillance/proxy?url=${encodeURIComponent(shotUrl)}&t=${Date.now()}`;}
+  img.onload=()=>{err=0;if(st){st.textContent='LIVE';st.style.color='#10b981';}};
+  img.onerror=()=>{
+    err++;
+    if(st){st.textContent=err>10?'OFFLINE':'RECONNECTING...';st.style.color=err>10?'#ef4444':'#f59e0b';}
+  };
+  f(); droidcamInterval=setInterval(f,1000);
+}
+function stopDroidcam(){clearInterval(droidcamInterval);const img=document.getElementById('liveVideoFeed');if(img){img.src='';img.style.display='none';}const p=document.getElementById('videoPlaceholder');if(p)p.style.display='flex';}
+// Stops only the dashboard's live view — snapshots keep being captured server-side every minute regardless.
+function stopCameraAndShowPlaceholder(){
+  stopDroidcam();
+  document.getElementById('btnStopCam').style.display='none';
+  document.getElementById('btnConnectCam').style.display='inline-flex';
+  const st=document.getElementById('camOverlayStatus');if(st){st.textContent='STOPPED';st.style.color='#94a3b8';}
+}
+function deleteCamera(id,e){e.stopPropagation();const cam=cameras.find(c=>c.id===id);if(!cam||!confirm(`Delete "${cam.name}" ?`))return;cameras=cameras.filter(c=>c.id!==id);saveCameras();if(activeCameraId===id){stopDroidcam();activeCameraId=null;document.getElementById('camInfoOverlay').style.display='none';document.getElementById('btnConnectCam').style.display='none';}buildCameraTabBar();showToast('Camera deleted','success');removeCameraFromBackend(id);}
+function onCamTypeChange(){const t=document.getElementById('cam-type').value;const pg=document.getElementById('camPortGroup');if(t==='droidcam'){document.getElementById('cam-port').value='4747';pg.style.display='';}else if(t==='ipcam'){document.getElementById('cam-port').value='80';pg.style.display='';}else{pg.style.display='none';}buildCamUrl();}
+function buildCamUrl(){const t=document.getElementById('cam-type').value,ip=document.getElementById('cam-ip')?.value.trim()||'',port=document.getElementById('cam-port')?.value.trim()||'';let url='';if(t==='droidcam'&&ip)url=`http://${ip}:${port||4747}/video`;else if(t==='ipcam'&&ip)url=`http://${ip}:${port||80}/snapshot.cgi`;document.getElementById('cam-url').value=url;}
+function openAddCameraModal(){
+  document.getElementById('cameraModalTitle').innerHTML='<i class="fas fa-camera" style="color:var(--accent);margin-right:8px;"></i>Add a Camera';
+  document.getElementById('cam-id').value='';
+  ['cam-name','cam-ip','cam-notes','cam-url'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('cam-type').value='droidcam';
+  document.getElementById('cam-port').value='4747';
+  document.getElementById('cam-buildingId').value='';
+  document.getElementById('btnSaveCamera').innerHTML='<i class="fas fa-save"></i> Save';
+  openModal('addCameraModal');
+}
+function openEditCameraModal(id){
+  const cam=cameras.find(c=>c.id===id);if(!cam)return;
+  document.getElementById('cameraModalTitle').innerHTML='<i class="fas fa-edit" style="color:var(--accent);margin-right:8px;"></i>Edit Camera';
+  document.getElementById('cam-id').value=cam.id;
+  document.getElementById('cam-name').value=cam.name||'';
+  document.getElementById('cam-type').value=cam.type||'droidcam';
+  document.getElementById('cam-ip').value=cam.ip||'';
+  document.getElementById('cam-port').value=cam.port||'4747';
+  document.getElementById('cam-url').value=cam.url||'';
+  document.getElementById('cam-buildingId').value=cam.buildingId||'';
+  document.getElementById('cam-notes').value=cam.notes||'';
+  document.getElementById('btnSaveCamera').innerHTML='<i class="fas fa-save"></i> Update';
+  openModal('addCameraModal');
+}
+async function submitAddCamera(){
+  const id=document.getElementById('cam-id').value;
+  const name=document.getElementById('cam-name').value.trim();const url=document.getElementById('cam-url').value.trim();
+  if(!name||!url){showToast('Name and URL are required','error');return;}
+  const cam={id:id||('cam-'+Date.now()),name,type:document.getElementById('cam-type').value,ip:document.getElementById('cam-ip')?.value.trim()||'',port:document.getElementById('cam-port')?.value.trim()||'',url,buildingId:document.getElementById('cam-buildingId').value,notes:document.getElementById('cam-notes').value.trim()};
+  if(id){
+    cameras=cameras.map(c=>c.id===id?cam:c);
+  }else{
+    cameras.push(cam);
+  }
+  saveCameras();closeModal('addCameraModal');
+  buildCameraTabBar();showToast(id?`Camera "${name}" updated!`:`Camera "${name}" added!`,'success');
+  selectCamera(cam.id);
+  syncCameraToBackend(cam);
+}
+/** Push a camera to the backend "cameras" Firestore collection (fire-and-forget). */
+async function syncCameraToBackend(cam){
+  try{
+    await apiFetch(`${BACKEND_URL}/cameras`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({cameraId:cam.id,name:cam.name,url:cam.url})
+    });
+  }catch(e){console.error('[camera sync] failed to register on server',e);}
+}
+/** Remove a camera from the backend "cameras" collection (fire-and-forget). */
+async function removeCameraFromBackend(cameraId){
+  try{ await apiFetch(`${BACKEND_URL}/cameras/${encodeURIComponent(cameraId)}`,{method:'DELETE'}); }
+  catch(e){console.error('[camera sync] failed to delete on server',e);}
+}
+function populateCamBuildingDropdown(){const sel=document.getElementById('cam-buildingId');if(!sel)return;sel.innerHTML='<option value="">— None —</option>';allBuildings.forEach(b=>sel.appendChild(new Option(b.name,b.buildingId)));}
+// Polls the gallery every 10s while the Surveillance Video section is open, so new snapshots appear without a reload.
+let galleryRefreshInterval=null;
+function startGalleryAutoRefresh(){
+  stopGalleryAutoRefresh();
+  galleryRefreshInterval=setInterval(refreshSnapshotGallery,10000);
+}
+function stopGalleryAutoRefresh(){
+  clearInterval(galleryRefreshInterval);
+  galleryRefreshInterval=null;
+}
+async function refreshSnapshotGallery(){
+  try{const list=await(await apiFetch(`${BACKEND_URL}/surveillance/gallery`)).json();const g=document.getElementById('snapshotGallery');g.innerHTML='';
+  if(!list.length){g.innerHTML='<div class="empty-state"><i class="fas fa-camera-slash"></i><p>No snapshots yet</p></div>';return;}
+  list.forEach(item=>{
+    const date=new Date(item.timestamp).toLocaleString('en-GB');
+    const el=document.createElement('div');
+    el.style='border:1px solid var(--border);border-radius:10px;overflow:hidden;position:relative;';
+    el.innerHTML=`
+      <img src="${item.imageUrl}" style="width:100%;display:block;max-height:130px;object-fit:cover;cursor:pointer;" onclick="openSnapshotViewer('${item.imageUrl}','${date}','${item.cameraId}')"/>
+      <button onclick="deleteSnapshotConfirm('${item.snapshotId}',this)" style="position:absolute;top:5px;right:5px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:6px;width:24px;height:24px;cursor:pointer;font-size:.7rem;"><i class="fas fa-trash"></i></button>
+      <div style="padding:7px;display:flex;justify-content:space-between;background:#f8fafc;"><span style="font-size:.62rem;font-weight:700;color:var(--muted);"><i class="fas fa-camera"></i> ${item.cameraId}</span><span style="font-size:.62rem;font-weight:600;">${date}</span></div>`;
+    g.appendChild(el);
+  });}
+  catch(e){console.error('[gallery]',e);}
+}
+function openSnapshotViewer(url,date,cameraId){
+  const modal=document.createElement('div');
+  modal.style='position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;cursor:zoom-out;';
+  modal.innerHTML=`<img src="${url}" style="max-width:90%;max-height:80%;border-radius:8px;"/><div style="color:#fff;margin-top:12px;font-size:.85rem;"><i class="fas fa-camera"></i> ${cameraId} — ${date}</div>`;
+  modal.onclick=()=>modal.remove();
+  document.body.appendChild(modal);
+}
+async function deleteSnapshotConfirm(snapshotId,btn){
+  if(!confirm('Delete this snapshot? This cannot be undone.'))return;
+  btn.disabled=true;
+  try{
+    const r=await apiFetch(`${BACKEND_URL}/surveillance/gallery/${encodeURIComponent(snapshotId)}`,{method:'DELETE'});
+    if(!r.ok)throw new Error((await r.json()).error||'Error');
+    showToast('Snapshot deleted','success');
+    refreshSnapshotGallery();
+  }catch(e){showToast('Error: '+e.message,'error');btn.disabled=false;}
+}
+
+// ════════════════════════════════════════════════════════════════════
+// NODE FORM HELPERS
+// ════════════════════════════════════════════════════════════════════
+function buildSensorPicker(){
+  const grid=document.getElementById('sensorPicker');if(!grid)return;grid.innerHTML='';
+  SENSOR_CATALOG.forEach(s=>{const chip=document.createElement('label');chip.className='sensor-chip selected';chip.innerHTML=`<input type="checkbox" value="${s.key}" checked onchange="this.closest('.sensor-chip').classList.toggle('selected',this.checked)"> <span>${s.icon}</span> <span style="font-size:.8rem;font-weight:600;">${s.label}</span>`;grid.appendChild(chip);});
+}
+function autoFillTopic(){const n=document.getElementById('f-nodeId').value.trim();const d=n.toLowerCase().replace('esp32-','node').replace(/[^a-z0-9]/g,'');document.getElementById('f-mqttTopic').value=d;document.getElementById('topicPreview').textContent=d||'node?';}
+async function submitAddNode(){
+  const nodeId=document.getElementById('f-nodeId').value.trim();const name=document.getElementById('f-name').value.trim();
+  const mqttTopic=document.getElementById('f-mqttTopic').value.trim();const description=document.getElementById('f-description').value.trim();
+  const buildingId=document.getElementById('f-buildingId').value;
+  const sensors=[...document.querySelectorAll('#sensorPicker input:checked')].map(c=>c.value);
+  if(!nodeId||!name){showToast('ID and Name are required','error');return;}
+  if(!sensors.length){showToast('Check at least one sensor','error');return;}
+  const btn=document.getElementById('btnSaveNode');btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i>';
+  try{
+    const r=await apiFetch(`${BACKEND_URL}/nodes`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nodeId,name,mqttTopic,description,buildingId,sensors})});
+    if(!r.ok)throw new Error((await r.json()).error||'Error');
+    const created=await r.json();
+    closeModal('addNodeModal');
+    ['f-nodeId','f-name','f-mqttTopic','f-description'].forEach(id=>document.getElementById(id).value='');
+    showToast(`Node ${created.nodeId} saved !`,'success');
+    await loadNodes();populateHistoryNodeFilter();
+    document.getElementById('objSelect').value=created.nodeId;selectedNodeId=created.nodeId;onSelectChange();
+  }catch(e){showToast('Error: '+e.message,'error');}
+  finally{btn.disabled=false;btn.innerHTML='<i class="fas fa-plus"></i> Save';}
+}
+
+// ════════════════════════════════════════════════════════════════════
+// MODALS
+// ════════════════════════════════════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+// ════════════════════════════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════════════════════════════
+function showToast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} show`;setTimeout(()=>{t.className='toast';},3500);}
+
+
+// ════════════════════════════════════════════════════════════════════
+// EDIT / DELETE — BUILDINGS
+// ════════════════════════════════════════════════════════════════════
+function openEditBuildingModal(buildingId) {
+  const b = allBuildings.find(x => x.buildingId === buildingId);
+  if (!b) return;
+  document.getElementById('eb-buildingId').value   = b.buildingId;
+  document.getElementById('eb-name').value         = b.name || '';
+  document.getElementById('eb-location').value     = b.location || '';
+  document.getElementById('eb-description').value  = b.description || '';
+  // populate building dropdown for en-buildingId
+  const sel = document.getElementById('en-buildingId');
+  if (sel) { sel.innerHTML = '<option value="">— None —</option>'; allBuildings.forEach(x => sel.appendChild(new Option(x.name, x.buildingId))); }
+  openModal('editBuildingModal');
+}
+async function submitUpdateBuilding() {
+  const buildingId   = document.getElementById('eb-buildingId').value;
+  const name         = document.getElementById('eb-name').value.trim();
+  const location     = document.getElementById('eb-location').value.trim();
+  const description  = document.getElementById('eb-description').value.trim();
+  if (!name) { showToast('Name is required', 'error'); return; }
+  const btn = document.getElementById('btnUpdateBuilding');
+  btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+  try {
+    const r = await apiFetch(`${BACKEND_URL}/buildings/${encodeURIComponent(buildingId)}`, {
+      method: 'PUT', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({name, location, description})
+    });
+    if (!r.ok) throw new Error((await r.json()).error || 'Error');
+    closeModal('editBuildingModal');
+    showToast('Building updated!', 'success');
+    await loadBuildings();
+  } catch(e) { showToast('Error: ' + e.message, 'error'); }
+  finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-save"></i> Save'; }
+}
+async function deleteBuildingConfirm() {
+  const buildingId = document.getElementById('eb-buildingId').value;
+  const b = allBuildings.find(x => x.buildingId === buildingId);
+  if (!confirm(`Delete building "${b ? b.name : buildingId}"? This will not delete its nodes.`)) return;
+  try {
+    const r = await apiFetch(`${BACKEND_URL}/buildings/${encodeURIComponent(buildingId)}`, {method:'DELETE'});
+    if (!r.ok) throw new Error('Delete failed');
+    closeModal('editBuildingModal');
+    showToast('Building deleted.', 'success');
+    await loadBuildings();
+    document.getElementById('buildingSelect').value = '';
+    onBuildingChange();
+  } catch(e) { showToast('Error: ' + e.message, 'error'); }
+}
+
+// ════════════════════════════════════════════════════════════════════
+// EDIT / DELETE — NODES
+// ════════════════════════════════════════════════════════════════════
+function openEditNodeModal(nodeId) {
+  const n = allNodes.find(x => x.nodeId === nodeId);
+  if (!n) return;
+  document.getElementById('en-nodeId').value       = n.nodeId;
+  document.getElementById('en-name').value         = n.name || '';
+  document.getElementById('en-mqttTopic').value    = n.mqttTopic || '';
+  document.getElementById('en-description').value  = n.description || '';
+  // building dropdown
+  const sel = document.getElementById('en-buildingId');
+  sel.innerHTML = '<option value="">— None —</option>';
+  allBuildings.forEach(b => {
+    const opt = new Option(b.name, b.buildingId);
+    if (b.buildingId === n.buildingId) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  // sensor picker
+  const grid = document.getElementById('editSensorPicker');
+  grid.innerHTML = '';
+  const nodeSensors = new Set(n.sensors || ['temperature','humidity','gas']);
+  SENSOR_CATALOG.forEach(s => {
+    const chip = document.createElement('label');
+    const checked = nodeSensors.has(s.key);
+    chip.className = 'sensor-chip' + (checked ? ' selected' : '');
+    chip.innerHTML = `<input type="checkbox" value="${s.key}" ${checked ? 'checked' : ''} onchange="this.closest('.sensor-chip').classList.toggle('selected',this.checked)"> <span>${s.icon}</span> <span style="font-size:.8rem;font-weight:600;">${s.label}</span>`;
+    grid.appendChild(chip);
+  });
+  openModal('editNodeModal');
+}
+async function submitUpdateNode() {
+  const nodeId      = document.getElementById('en-nodeId').value;
+  const name        = document.getElementById('en-name').value.trim();
+  const mqttTopic   = document.getElementById('en-mqttTopic').value.trim();
+  const description = document.getElementById('en-description').value.trim();
+  const buildingId  = document.getElementById('en-buildingId').value;
+  const sensors     = [...document.querySelectorAll('#editSensorPicker input:checked')].map(c => c.value);
+  if (!name) { showToast('Name is required', 'error'); return; }
+  if (!sensors.length) { showToast('Select at least one sensor', 'error'); return; }
+  const btn = document.getElementById('btnUpdateNode');
+  btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+  try {
+    const r = await apiFetch(`${BACKEND_URL}/nodes/${encodeURIComponent(nodeId)}`, {
+      method: 'PUT', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({name, mqttTopic, description, buildingId, sensors})
+    });
+    if (!r.ok) throw new Error((await r.json()).error || 'Error');
+    closeModal('editNodeModal');
+    showToast(`Node ${nodeId} updated!`, 'success');
+    await loadNodes();
+    // Re-render if this was the selected node
+    if (selectedNodeId === nodeId) {
+      const updated = allNodes.find(n => n.nodeId === nodeId);
+      if (updated) renderDashboardForNode(updated);
+    }
+  } catch(e) { showToast('Error: ' + e.message, 'error'); }
+  finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-save"></i> Save'; }
+}
+async function deleteNodeConfirm() {
+  const nodeId = document.getElementById('en-nodeId').value;
+  const n = allNodes.find(x => x.nodeId === nodeId);
+  if (!confirm(`Delete node "${n ? n.name : nodeId}"? Telemetry history is kept.`)) return;
+  try {
+    const r = await apiFetch(`${BACKEND_URL}/nodes/${encodeURIComponent(nodeId)}`, {method:'DELETE'});
+    if (!r.ok) throw new Error('Delete failed');
+    closeModal('editNodeModal');
+    showToast('Node deleted.', 'success');
+    if (selectedNodeId === nodeId) { selectedNodeId = ''; renderDashboardForNode(null); }
+    await loadNodes();
+  } catch(e) { showToast('Error: ' + e.message, 'error'); }
+}
+async function deleteNode(nodeId) {
+  const n = allNodes.find(x => x.nodeId === nodeId);
+  if (!confirm(`Delete node "${n ? n.name : nodeId}"?`)) return;
+  try {
+    const r = await apiFetch(`${BACKEND_URL}/nodes/${encodeURIComponent(nodeId)}`, {method:'DELETE'});
+    if (!r.ok) throw new Error('Delete failed');
+    showToast('Node deleted.', 'success');
+    if (selectedNodeId === nodeId) { selectedNodeId = ''; renderDashboardForNode(null); }
+    await loadNodes();
+  } catch(e) { showToast('Error: ' + e.message, 'error'); }
+}
+
+// ════════════════════════════════════════════════════════════════════
+// THRESHOLD CONFIGURATION
+// ════════════════════════════════════════════════════════════════════
+const SENSOR_UNITS = {temperature:'°C',humidity:'%',gas:'ppm',co2:'ppm',lux:'Lux',h2s:'ppm',pressure:'hPa',weight:'g'};
+async function openThresholdModal() {
+  try {
+    const data = await (await apiFetch(`${BACKEND_URL}/thresholds`)).json();
+    const form = document.getElementById('thresholdForm');
+    form.innerHTML = '';
+    Object.entries(data).forEach(([sensor, vals]) => {
+      const unit = SENSOR_UNITS[sensor] || '';
+      const meta = SENSOR_CATALOG.find(s => s.key === sensor);
+      const label = meta ? meta.label : sensor;
+      const [warnMin, warnMax, critMin, critMax] = vals;
+      const row = document.createElement('div');
+      row.style.cssText = 'margin-bottom:14px;padding:12px;background:#f8fafc;border-radius:8px;border:1px solid var(--border);';
+      row.innerHTML = `
+        <div style="font-size:.85rem;font-weight:700;margin-bottom:8px;">${meta ? meta.icon + ' ' : ''}${label} <span style="color:var(--muted);font-weight:400;font-size:.72rem;">(${unit})</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <div style="font-size:.62rem;font-weight:700;color:var(--warning);text-transform:uppercase;margin-bottom:4px;">Warning zone</div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="number" step="0.1" id="thresh-warnMin-${sensor}" value="${warnMin}" placeholder="Min"
+                style="width:100%;padding:7px;border:1.5px solid var(--warning);border-radius:7px;font-family:inherit;font-size:.85rem;outline:none;">
+              <span style="color:var(--muted);font-size:.75rem;">to</span>
+              <input type="number" step="0.1" id="thresh-warnMax-${sensor}" value="${warnMax}" placeholder="Max"
+                style="width:100%;padding:7px;border:1.5px solid var(--warning);border-radius:7px;font-family:inherit;font-size:.85rem;outline:none;">
+            </div>
+          </div>
+          <div>
+            <div style="font-size:.62rem;font-weight:700;color:var(--danger);text-transform:uppercase;margin-bottom:4px;">Critical zone</div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="number" step="0.1" id="thresh-critMin-${sensor}" value="${critMin}" placeholder="Min"
+                style="width:100%;padding:7px;border:1.5px solid var(--danger);border-radius:7px;font-family:inherit;font-size:.85rem;outline:none;">
+              <span style="color:var(--muted);font-size:.75rem;">to</span>
+              <input type="number" step="0.1" id="thresh-critMax-${sensor}" value="${critMax}" placeholder="Max"
+                style="width:100%;padding:7px;border:1.5px solid var(--danger);border-radius:7px;font-family:inherit;font-size:.85rem;outline:none;">
+            </div>
+          </div>
+        </div>
+        <div style="font-size:.65rem;color:var(--muted);margin-top:6px;">Safe range: ${warnMin} – ${warnMax} ${unit}. Alerts fire outside the warning range, critical alerts fire outside the critical range.</div>`;
+      form.appendChild(row);
+    });
+    openModal('thresholdModal');
+  } catch(e) { showToast('Failed to load thresholds', 'error'); }
+}
+async function saveAllThresholds() {
+  const sensors = ['temperature','humidity','gas','co2','lux','h2s','pressure'];
+  let saved = 0;
+  for (const sensor of sensors) {
+    const warnMinEl = document.getElementById(`thresh-warnMin-${sensor}`);
+    const warnMaxEl = document.getElementById(`thresh-warnMax-${sensor}`);
+    const critMinEl = document.getElementById(`thresh-critMin-${sensor}`);
+    const critMaxEl = document.getElementById(`thresh-critMax-${sensor}`);
+    if (!warnMinEl || !warnMaxEl || !critMinEl || !critMaxEl) continue;
+    const warnMin = parseFloat(warnMinEl.value);
+    const warnMax = parseFloat(warnMaxEl.value);
+    const critMin = parseFloat(critMinEl.value);
+    const critMax = parseFloat(critMaxEl.value);
+    if ([warnMin, warnMax, critMin, critMax].some(isNaN)) continue;
+    try {
+      await apiFetch(`${BACKEND_URL}/thresholds/${sensor}`, {
+        method:'PUT', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({warnMin, warnMax, critMin, critMax})
+      });
+      saved++;
+    } catch(e) {}
+  }
+  showToast(`${saved} threshold(s) saved.`, 'success');
+  closeModal('thresholdModal');
+  await loadLiveThresholds(); // refresh dashboard assessment immediately
+}
+
+// ════════════════════════════════════════════════════════════════════
+// MANUAL STATS COMPUTE
+// ════════════════════════════════════════════════════════════════════
+async function triggerStatsCompute() {
+  const btn = document.getElementById('btnComputeStats');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Computing...'; }
+  try {
+    const r = await apiFetch(`${BACKEND_URL}/stats/compute`, {method:'POST'});
+    const data = await r.json();
+    showToast(data.result || 'Stats computed!', 'success');
+    await loadStats();
+  } catch(e) { showToast('Error: ' + e.message, 'error'); }
+  finally { if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-sync"></i> Compute Now'; } }
+}
+
+// ════════════════════════════════════════════════════════════════════
+// USER MANAGEMENT
+// ════════════════════════════════════════════════════════════════════
+
+/** Current logged-in user info — set after login. */
+let currentUser = { username: '', role: '' };
+
+async function loadUsers() {
+  const tableWrap  = document.getElementById('usersTableWrap');
+  const notice     = document.getElementById('usersAdminNotice');
+  const btnAdd     = document.getElementById('btnAddUser');
+
+  // Only admins can see this section
+  if (currentUser.role !== 'ADMIN') {
+    tableWrap.style.display = 'none';
+    notice.style.display    = '';
+    btnAdd.style.display    = 'none';
+    return;
+  }
+  tableWrap.style.display = '';
+  notice.style.display    = 'none';
+  btnAdd.style.display    = '';
+
+  const tbody = document.getElementById('usersTableBody');
+  tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem;">Loading…</td></tr>';
+
+  try {
+    const res  = await apiFetch(`${BACKEND_URL}/auth/users`);
+    const list = await res.json();
+
+    if (!Array.isArray(list) || list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No accounts found.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(u => {
+      const roleBadge = u.role === 'ADMIN'
+        ? '<span class="badge badge-blue">ADMIN</span>'
+        : '<span class="badge badge-gray">USER</span>';
+      const date = u.createdAt
+        ? new Date(u.createdAt).toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'})
+        : '—';
+      const isSelf = u.username === currentUser.username;
+      const deleteBtn = isSelf
+        ? '<span style="font-size:.75rem;color:var(--muted);">You</span>'
+        : `<button class="btn btn-ghost" style="padding:4px 10px;font-size:.75rem;color:var(--danger);"
+             onclick="deleteUser('${u.username}')">
+             <i class="fas fa-trash"></i>
+           </button>`;
+      return `<tr>
+        <td style="font-weight:700;">${u.username}</td>
+        <td>${roleBadge}</td>
+        <td>${date}</td>
+        <td style="color:var(--muted);">${u.createdBy || '—'}</td>
+        <td style="text-align:right;">${deleteBtn}</td>
+      </tr>`;
+    }).join('');
+  } catch(e) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--danger);padding:2rem;">
+      Could not load users: ${e.message}</td></tr>`;
+  }
+}
+
+async function submitCreateUser() {
+  const errDiv  = document.getElementById('addUserError');
+  errDiv.style.display = 'none';
+
+  const username = document.getElementById('nu-username').value.trim().toLowerCase();
+  const password = document.getElementById('nu-password').value;
+  const confirm  = document.getElementById('nu-confirm').value;
+  const role     = document.getElementById('nu-role').value;
+
+  // Client-side validation
+  if (!username) {
+    return showAddUserError('Please enter a username.');
+  }
+  if (!/^[a-z0-9_]+$/.test(username)) {
+    return showAddUserError('Username can only contain lowercase letters, numbers, and underscores.');
+  }
+  if (password.length < 6) {
+    return showAddUserError('Password must be at least 6 characters.');
+  }
+  if (password !== confirm) {
+    return showAddUserError('Passwords do not match.');
+  }
+
+  try {
+    const res  = await apiFetch(`${BACKEND_URL}/auth/register`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ username, password, role })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      return showAddUserError(data.error || 'Failed to create account.');
+    }
+
+    closeModal('addUserModal');
+    // Clear form
+    ['nu-username','nu-password','nu-confirm'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('nu-role').value = 'USER';
+
+    showToast(`Account "${data.username}" created (${data.role})`, 'success');
+    loadUsers();
+  } catch(e) {
+    showAddUserError('Server error: ' + e.message);
+  }
+}
+
+function showAddUserError(msg) {
+  const div = document.getElementById('addUserError');
+  div.textContent = msg;
+  div.style.display = 'block';
+}
+
+async function deleteUser(username) {
+  if (!confirm(`Delete account "${username}"? This cannot be undone.`)) return;
+  try {
+    const res  = await apiFetch(`${BACKEND_URL}/auth/users/${encodeURIComponent(username)}`, {
+      method: 'DELETE'
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.error || 'Could not delete user.', 'error');
+      return;
+    }
+    showToast(`Account "${username}" deleted.`, 'success');
+    loadUsers();
+  } catch(e) {
+    showToast('Error: ' + e.message, 'error');
+  }
+}
+
+// ── Start ─────────────────────────────────────────────────────────
+// boot() is called from the DOMContentLoaded handler above,
+// either after login or immediately if a valid token is in sessionStorage.
+</script>
+</body>
+</html>

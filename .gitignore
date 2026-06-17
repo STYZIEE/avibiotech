@@ -1,0 +1,7 @@
+target/
+*.jar
+local.db
+snapshots/
+.settings/
+.classpath
+.project
